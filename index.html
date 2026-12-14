@@ -497,27 +497,34 @@ body:not(.real) #cameraButton{display:none}
  #cameraTray,.walking #cameraTray{left:auto;right:12px;top:53px;max-height:75%;overflow:auto}
 }
 
-#wardrobeAction,#wardrobeShortcut{
+:is(#wardrobeAction,#shoeAction),:is(#wardrobeShortcut,#shoeShortcut){
   color:#fff;background:#367259;border:1px solid #2f634e;
   font-size:14px;font-weight:900;gap:8px;white-space:nowrap;
   padding:10px 15px;min-height:42px
 }
-#wardrobeAction{position:absolute;right:calc(var(--gap) + 7px);bottom:calc(var(--gap) + 10px);box-shadow:0 0 0 2px #fffaf0,0 4px 12px #36221542}
-#wardrobeAction svg,#wardrobeShortcut svg{width:19px;height:19px}
-#wardrobeShortcut{width:100%;min-height:36px;margin:4px 0 6px;font-size:13px;border-radius:12px;padding:6px}
-#wardrobeAction[aria-expanded=true],#wardrobeShortcut[aria-expanded=true]{background:#e2f2df;color:#295a46;border-color:#89b496}
-#wardrobeAction:hover,#wardrobeShortcut:hover{filter:brightness(1.07)}
-.walking #wardrobeAction{bottom:84px;right:22px}
-.walking #model.overWardrobe{cursor:pointer!important}
+:is(#wardrobeAction,#shoeAction){position:absolute;right:calc(var(--gap) + 7px);bottom:calc(var(--gap) + 10px);box-shadow:0 0 0 2px #fffaf0,0 4px 12px #36221542}
+:is(#wardrobeAction,#shoeAction) svg,:is(#wardrobeShortcut,#shoeShortcut) svg{width:19px;height:19px}
+:is(#wardrobeShortcut,#shoeShortcut){width:100%;min-height:36px;margin:4px 0 6px;font-size:13px;border-radius:12px;padding:6px}
+:is(#wardrobeAction,#shoeAction)[aria-expanded=true],:is(#wardrobeShortcut,#shoeShortcut)[aria-expanded=true]{background:#e2f2df;color:#295a46;border-color:#89b496}
+:is(#wardrobeAction,#shoeAction):hover,:is(#wardrobeShortcut,#shoeShortcut):hover{filter:brightness(1.07)}
+.walking :is(#wardrobeAction,#shoeAction){bottom:84px;right:22px}
+.walking #model.overCabinet{cursor:pointer!important}
 @media(max-width:1100px){
- body:not(.walking) #wardrobeAction{bottom:calc(var(--gap) + 70px);right:18px}
- #wardrobeAction{font-size:13px;padding:8px 12px;min-height:38px}
+ body:not(.walking) :is(#wardrobeAction,#shoeAction){bottom:calc(var(--gap) + 70px);right:18px}
+ :is(#wardrobeAction,#shoeAction){font-size:13px;padding:8px 12px;min-height:38px}
 }
-@media(max-width:1010px){.walking #wardrobeAction{bottom:66px;right:13px}}
+@media(max-width:1010px){.walking :is(#wardrobeAction,#shoeAction){bottom:66px;right:13px}}
 @media(max-width:800px) and (orientation:portrait),(max-width:710px){
- body:not(.walking) #wardrobeAction{bottom:61px;right:13px}
- .walking #wardrobeAction{bottom:63px}
- #wardrobeShortcut{font-size:12px;gap:5px}
+ body:not(.walking) :is(#wardrobeAction,#shoeAction){bottom:61px;right:13px}
+ .walking :is(#wardrobeAction,#shoeAction){bottom:63px}
+ :is(#wardrobeShortcut,#shoeShortcut){font-size:12px;gap:5px}
+}
+
+@media(min-width:1101px) and (max-width:1175px){
+ body:not(.walking) #shoeAction{bottom:calc(var(--gap) + 70px);right:18px}
+}
+@media(max-width:420px){
+ #shoeShortcut{padding:7px 2px;white-space:normal;line-height:1.15}
 }
 
 </style>
@@ -567,6 +574,10 @@ body:not(.real) #cameraButton{display:none}
 <button id="wardrobeAction" class="pill" hidden aria-expanded="false">
  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6a3 3 0 1 1 4.4 2.65Q12 9.3 12 11v.5M12 11.5 2.8 17a1.5 1.5 0 0 0 .8 2.8h16.8a1.5 1.5 0 0 0 .8-2.8Z"/></svg>
  <span>Open wardrobe</span>
+</button>
+<button id="shoeAction" class="pill" hidden aria-expanded="false">
+ <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 17V9q0-1 1-1l2 1q2 1 4-1l1.5-2 5.2 5q1.2 1 3.2 1.2 3.1.4 3.1 3.8v1q0 1-1 1H3q-1 0-1-1Z M2 15h19M11 10l1.8-1.8M14 12l1.5-1.4"/></svg>
+ <span>Open shoe cabinet</span>
 </button>
 <div id="walkHead" class="walkOnly"><button id="leave" class="pill" data-icon="arrow-left">Dollhouse</button><span id="roomNow" data-icon="map-pin"></span></div>
 <button class="pill walkOnly" id="kitchenSlide" aria-pressed="false" hidden data-icon="door-closed"><span>Open panels</span></button>
@@ -5543,6 +5554,193 @@ const roomShell=structure.children.slice();
   ball(1096,39,505,21,5,21,stool);
 }
 
+// A shoe last sampled from heel to toe. All patches and piping follow its surface.
+function shoePair(x,y,z,angle,style){
+  const loafer=style===1,trainer=style===2;
+  const leather=['#f8efe1','#985838','#92aa93'][style];
+  const trim=['#b67243','#633922','#587966'][style];
+  const thread=loafer?'#e1b485':'#fff8e8';
+  const tau=Math.PI*2, V=THREE.Vector3;
+  // Longitudinal position, half width, lateral offset, height of the upper.
+  const last=[[-13,0,0,3],[-12.5,2,0,9.8],[-11,3.42,0,10.5],[-8.5,3.94,0,10.1],
+    [-5,3.95,.16,9.95],[-3,3.92,.28,10.6],[-1,4,.32,10.1],[2,4.46,.28,8.4],
+    [4.5,4.83,.12,6.88],[7,4.94,-.05,5.95],[9,4.67,-.31,5.7],[11,3.86,-.49,5.35],
+    [12.35,2.54,-.6,4.6],[13,0,-.72,3.45]];
+  for(const side of [-1,1]){
+    function place(geo,finish){
+      const m=make(geo,finish,x+side*5.37*Math.cos(angle),y,z-side*5.37*Math.sin(angle));
+      m.rotation.y=angle;
+    }
+    function patch(finish,cols,rows,at){
+      const xyz=[],idx=[];
+      for(let j=0;j<=rows;j++)for(let i=0;i<=cols;i++){
+        const p=at(i/cols,j/rows);
+        xyz.push(p.x,p.y,p.z);
+        if(i&&j){
+          const a=j*(cols+1)+i,b=a-1,c=a-cols-1,d=c-1;
+          if(side>0)idx.push(d,b,a,d,a,c);else idx.push(d,a,b,d,c,a);
+        }
+      }
+      const g=new THREE.BufferGeometry();
+      g.setAttribute('position',new THREE.Float32BufferAttribute(xyz,3));
+      g.setIndex(idx);g.computeVertexNormals();place(g,finish);
+    }
+    function cord(finish,r,points,loop=false){
+      const path=new THREE.CatmullRomCurve3(points,loop);
+      place(new THREE.TubeGeometry(path,Math.max(10,points.length*2),r,6,loop),finish);
+    }
+    function section(t){
+      let k=1;while(k<last.length-1&&t>last[k][0])k++;
+      const a=last[k-1],b=last[k],p=(t-a[0])/(b[0]-a[0]);
+      return [1,2,3].map(i=>a[i]+p*(b[i]-a[i]));
+    }
+    const ankle=(u,t)=>Math.hypot(u/.65,(t+7.15)/3.75);
+    const lift=t=>Math.max(0,t-7)**2*.034;
+    function upper(u,t,h=0){
+      const [r,dx,top]=section(t),base=lift(t)+(loafer?1.45:2.18);
+      const rise=(top-base)*(loafer?.77:1)*Math.max(0,1-u*u)**.4;
+      const hollow=2.25*Math.max(0,1-ankle(u,t)**3);
+      return new V(side*(dx+u*r*.963),base+rise-hollow+h,t);
+    }
+    // Roll the rubber edge under the foot, preserving the slight kick at the toe.
+    const thickness=loafer?1.52:2.24;
+    for(const [mat,profile] of [
+      [loafer?'#4f3023':'#b38a62',[[0,0],[.91,0],[.97,.2],[.995,.53]]],
+      [loafer?'#72422a':'#f6efd9',[[.995,.52],[1,.74],[1,thickness-.22],[.97,thickness],[.92,thickness]]]
+    ]){
+      patch(mat,52,profile.length-1,(u,v)=>{
+        const [scale,h]=profile[Math.round(v*(profile.length-1))],t=-13*Math.cos(tau*u);
+        const [r,dx]=section(t),sign=u<.5?1:-1;
+        return new V(side*(dx+sign*r)*scale,lift(t*scale)+h,t*scale);
+      });
+    }
+    patch(leather,20,60,(u,v)=>upper(-Math.cos(u*Math.PI),-13*Math.cos(v*Math.PI)));
+    // Recessed lining, surrounded by a rolled welt.
+    const rim=(a,r=1,h=.19)=>upper(.65*Math.cos(a)*r,-7.15+3.75*Math.sin(a)*r,h);
+    patch('#443128',32,10,(u,v)=>rim(-u*tau,v,.26));
+    cord(loafer?trim:trainer?'#c4d1b8':'#e6d0ad',loafer?.29:.45,
+      Array.from({length:24},(_,i)=>rim(i*tau/24)),true);
+    if(loafer){
+      const apron=[];
+      for(let i=0;i<=20;i++){
+        const a=Math.PI*i/20;
+        apron.push(upper(.75*Math.cos(a),.2+11.24*Math.sin(a),.13));
+      }
+      cord(thread,.135,apron);
+      patch(trim,18,3,(u,v)=>upper(1.88*u-.94,.25+2.45*v,.23));
+      patch('#3c251d',6,2,(u,v)=>upper(.66*u-.33,1.24+.49*v,.31));
+    }else{
+      patch(trim,16,10,(u,v)=>upper(2*u-1,-13+v*(2.35+3*Math.abs(2*u-1)),.09));
+      patch(trainer?'#809980':'#dfcdb3',16,9,(u,v)=>upper(2*u-1,13-(1-v)*(2.9+2.3*Math.abs(2*u-1)),.12));
+      patch(trainer?'#b2c5aa':'#e4cbb1',8,12,(u,v)=>upper((u-.5)*.96,-3.54+v*8.85,.25));
+      for(const s of [-1,1]){
+        patch(trim,7,5,(u,v)=>upper(s*(.59+.395*(s>0?u:1-u)),2.3+v*2.15-5*(s>0?u:1-u),.12));
+      }
+      for(const center of [-1.6,.38,2.36,4.34]){
+        cord(thread,.22,Array.from({length:9},(_,j)=>upper((j-4)*.136,center+.18*Math.cos(j*.785),.5)));
+      }
+    }
+  }
+}
+
+// The entry face is one bent timber leaf hinged beside the end niche.
+// Closed outline, shelf fronts and the walkthrough clearance use the same curve.
+const shoeHinge=new THREE.Vector2(320,690),shoeSwing=87*Math.PI/180;
+const shoeCurve=new THREE.CubicBezierCurve(shoeHinge,new THREE.Vector2(286,693),new THREE.Vector2(264,726),new THREE.Vector2(264,757));
+const shoeArc=shoeCurve.getPoints(40);
+const shoeLeaf=[],shoeContents=[],shoeCaps=[];
+function makeShoeCabinet(paint,grain,profile,led){
+ const pieces=active.group.children;
+ function fit(m,y,sy=1){
+   m.userData.cabinetPose={y,sy};
+   return m
+ }
+ function part(m,walkY,scale=1,upper=false){
+   fit(m,walkY,scale);m.userData.insideShoe=true;
+   m.userData.upperShelf=upper;
+   shoeContents.push(m);m.visible=false;return m
+ }
+ function shell(x,z,w,d,mat=paint){
+   return fit(grain(box(x,63,z,w,112,d,mat,.38)),123,232/112)
+ }
+ // The straight cabinet hides the separate sliding shelter entrance in plan.
+ const flat=shell(249.5,839,27,161);
+ flat.userData.cabinetPose.hide=true;
+ shell(236.6,711.2,2.4,90.8);shell(278.5,666.8,83.2,2.4);
+ shell(249.3,755,26.6,2.1);
+ // Side panels beside the small shelf for keys, above and below its opening.
+ for(const [y,h,wy,wh] of [[32.5,51,50,86],[108,24,193,92]]){
+   fit(grain(box(316.3,y,677.8,7.6,h,23.2,paint,.55)),wy,wh/h);
+ }
+ // The ceiling header and toe kick stay put while the door swings out.
+ const cap=new THREE.Shape();
+ cap.moveTo(236,666);cap.lineTo(320,666);cap.lineTo(320,690);
+ for(const p of shoeArc.slice(1))cap.lineTo(p.x,p.y);
+ cap.lineTo(236,757);cap.closePath();
+ const header=fit(grain(profile(cap,277,119.9,705,2.25,paint)),241.9,5.8/2.25);
+ shoeCaps.push(header);
+ const top=fit(grain(box(249.5,121,838.5,27.5,3,162,paint,.55)),246);
+ top.userData.cabinetPose.hide=true;
+ // Parallel offsets keep the thickness even all the way around the bend.
+ function line(d){
+   return shoeArc.map((p,i)=>{
+     const v=shoeCurve.getTangent(i/(shoeArc.length-1));
+     return new THREE.Vector2(p.x-v.y*d,p.y+v.x*d)
+   })
+ }
+ // A continuous inner skin closes the two recessed joints in the veneer.
+ const skin=new THREE.Shape([...line(1.05),...line(2.13).reverse()]);
+ const veneer=new THREE.Shape([...line(.36),...line(1.16).reverse()]);
+ for(const [lo,hi,walkLo,walkHi,shape] of [
+   [7.6,118.5,7.6,238.6,skin],[7.6,57.9,7.6,92.7,veneer],
+   [58.3,95.6,93.4,146.6,veneer],[96,118.5,147.3,238.6,veneer]
+ ]){
+   const h=hi-lo;
+   const geo=new THREE.ExtrudeGeometry(shape,{depth:h-.52,bevelThickness:.26,bevelSize:.24,bevelSegments:2});
+   geo.rotateX(Math.PI/2);geo.translate(-shoeHinge.x,(h-.52)*.5,-shoeHinge.y);
+   const m=grain(make(geo,paint,shoeHinge.x,(lo+hi)*.5,shoeHinge.y));
+   fit(m,(walkLo+walkHi)*.5,(walkHi-walkLo)/h);
+   m.userData.shoeLeaf=true;shoeLeaf.push(m)
+ }
+ // Fixed hinges are tucked behind the leading edge of the jamb.
+ for(const [y,wy] of [[17,23],[70,120],[107,220]]){
+   part(cyl(319,y,689.5,.72,.72,7,'#886442',16),wy);
+   part(box(316.8,y,689.9,3.2,4.8,.42,'#aa8457',.2),wy)
+ }
+ const trim='#f4ede0',wood='#a6744e';
+ function deck(cutY,walkY,i,upper=false){
+   const rail=line(3.45);
+   const inset=(walkY>92&&walkY<148)||(!upper&&cutY>58&&cutY<96);
+   const right=inset?300:313;
+   const path=new THREE.Shape();path.moveTo(238,668);
+   path.lineTo(right,668);
+   for(const p of rail)if(p.x<=right&&p.y<753.5)path.lineTo(p.x,p.y);
+   path.lineTo(238,753.5);path.closePath();
+   const g=new THREE.ExtrudeGeometry(path,{depth:1.66,bevelSize:.2,bevelThickness:.17,bevelSegments:2});
+   g.rotateX(Math.PI/2);g.translate(-275,-.17,-706);
+   const shelf=part(make(g,trim,275,cutY,706),walkY,1,upper);
+   shelf.userData.shoeShelf=true;
+   if(i){
+     part(box(255,cutY-2.4,706,1.4,.72,54,led,.16),walkY-2.4,1,upper);
+     part(box(264,cutY-2.4,686,16,.72,1.4,led,.16),walkY-2.4,1,upper)
+   }
+   if(i===1||i===2||i===3||i===4){
+     const start=pieces.length;
+     const [x,z,rot,style]=[[257,700,.65,2],[256,702,.86,1],[258,698,.69,0],[257,701,.74,2]][i-1];
+     shoePair(x,cutY+.04,z,rot,style);
+     for(const m of pieces.slice(start))part(m,walkY+.04,1,upper)
+   }
+   if(i===0||i===5){
+     const color=i===0?'#b99877':'#c5af93';
+     part(box(257,cutY+6.1,687,31,12,20,color,.64),walkY+6.1,1,upper);
+     part(box(257,cutY+12,687,32,2.6,21,wood,.55),walkY+12,1,upper);
+     part(box(257,cutY+6,697.1,11,4,.45,trim,.15),walkY+6,1,upper);
+     part(box(257,cutY+6,697.4,4,.9,.18,wood,.07),walkY+6,1,upper)
+   }
+ }
+ for(let i=0;i<7;i++)deck(10+27*Math.min(i,3),10+32.5*i,i,i>=4);
+}
+
 // Service spaces. Coordinates follow the reference image, with the floor at y = 0.
 {
   const ivory = '#fff0d8', china = '#fff9ed', biscuit = '#dfbe96', trim = '#bd885e';
@@ -5885,14 +6083,9 @@ const roomShell=structure.children.slice();
   // Curved oak entrance panelling with the small recessed key shelf on its end.
   const shoe = item('Entry','Shoe cabinet','cabinet','#c9996a');
   profile(entry(4),277,4,793,7,'#9b744e');
-  grain(profile(entry(1),277,32.5,793,51,shoe));
-  const niche = new THREE.Shape();
-  niche.moveTo(236,666);niche.lineTo(302,666);niche.lineTo(302,692);
-  niche.bezierCurveTo(276,705,263,727,263,758);
-  niche.lineTo(263,920);niche.lineTo(236,920);niche.closePath();
-  grain(profile(niche,268,77,793,38,shoe));
-  grain(profile(entry(1),277,108,793,24,shoe));
-  grain(profile(entry(0),277,121,793,3,shoe));
+  makeShoeCabinet(shoe,grain,profile,led);
+  const crown=grain(profile(entry(0),277,121,793,3,shoe));
+  shoeCaps.push(crown);
   for(const z of [799,879])grain(box(263,63, z,3.5,113,78,shoe,1.3));
   for(const z of [667,689])grain(box(311,77,z,19,40,3,shoe,1));
   box(303,77,678,2,38,20,'#93643e',1);
@@ -7232,6 +7425,7 @@ function reveal(el,start=el){
  }}
 function select(o){
  if(o.variant&&!available(o))o=bedSubject();
+ if(!focus&&!walking&&!comparing&&o.name==='Shoe cabinet')showRoom('Entry',1);
  if((o.variant||o===storagePiece)&&!focus&&!walking&&!comparing&&!lighting)showRoom('Bedroom');
  if(o===lowerBed&&!bedOpen&&!walking)setBedOpen(true);
  if(focus&&!belongs(o,focus))showRoom(o.room,o.room==='Kitchen'?2:0);
@@ -7266,7 +7460,7 @@ function paint(obj,hex){
 $('picker').oninput=e=>paint(chosen,e.target.value);
 let timer;
 $('reset').onclick=()=>{
- for(let o of pieces)paint(o,o.initial);slideStorage('closed');frameArt('art');wardrobeView('closed');
+ for(let o of pieces)paint(o,o.initial);slideStorage('closed');setShoes(false);frameArt('art');wardrobeView('closed');
  $('toast').textContent='Original colors restored';$('toast').hidden=false;
  clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,1800)
 };
@@ -7344,10 +7538,12 @@ $('fit').onclick=()=>{zoom=goalZoom=1;dx=dy=0;travel=null;angle=goalAngle;canvas
 canvas.addEventListener('wheel',e=>{e.preventDefault();if(walking)return;magnify(e.deltaY>0?-.1:.1)},{passive:false});
 const ray=new THREE.Raycaster(),pointer=new THREE.Vector2();
 const targets=[...pieces.flatMap(o=>o.group.children),...structure.children.filter(m=>m.castShadow)];
-function pick(e){
+function pick(e,object=false){
  if(lighting)return null;
  const b=canvas.getBoundingClientRect();pointer.set((e.clientX-b.left)/W*2-1,1-(e.clientY-b.top)/H*2);
- ray.setFromCamera(pointer,camera);return ray.intersectObjects(targets,false).find(i=>i.object.visible&&i.object.parent.visible)?.object.userData.part||null
+ ray.setFromCamera(pointer,camera);
+ const mesh=ray.intersectObjects(targets,false).find(i=>i.object.visible&&i.object.parent.visible)?.object;
+ return object?mesh:mesh?.userData.part||null
 }
 let drag;
 canvas.onpointerdown=e=>{if(walking)return startLook(e);drag={x:e.clientX,y:e.clientY,dx,dy,moved:false};canvas.setPointerCapture(e.pointerId)};
@@ -7364,7 +7560,11 @@ canvas.onpointermove=e=>{if(walking)return moveLook(e);
  const obj=pick(e);canvas.style.cursor=obj?'pointer':zoom>1?'grab':'';hover(obj)
  }};
 canvas.onpointerup=e=>{if(walking)return endLook(e);
- if(drag&&!drag.moved){const obj=pick(e);if(obj)select(obj)}
+ if(drag&&!drag.moved){
+   const hit=pick(e,true)?.userData;
+   if(hit?.shoeLeaf||hit?.insideShoe)operateShoes();
+   else if(hit?.part)select(hit.part)
+ }
  drag=null;canvas.style.cursor=zoom>1?'grab':'';
 };
 canvas.onpointercancel=()=>{if(walking){look=null;return}drag=null;hover(null)};
@@ -7405,8 +7605,8 @@ function frame(t){
  o.paint.color.lerpColors(o.from,o.goal,u*u*(3-2*u));
  if(u===1)o.from=null;else request()
  }
- updateSecondRoom(t);rebuildField();if(walking)walkFrame(t);else{pose();draw()}
- syncWardrobeAction()
+ updateSecondRoom(t);updateShoeMotion(t);rebuildField();if(walking)walkFrame(t);else{pose();draw()}
+ syncWardrobeAction();syncShoeAction()
 }
 const config=JSON.parse($('savedColors').textContent);const saved=config.colors||config;
 for(let obj of pieces){
@@ -7416,7 +7616,7 @@ for(let obj of pieces){
 }
 $('save').onclick=()=>{
  const a=document.createElement('a');
- const file=originalMarkup.replace(/<script type="application\/json" id="savedColors">[^<]*/,()=>'<script type="application/json" id="savedColors">'+JSON.stringify({realistic:photo.requested,ev:+$('exposure').value,colors:pieces.map(o=>o.hex),room2:{layout:bedroomMode,open:bedOpen,wardrobe:storageSide},display:frameMode,night,ceiling,wardrobe:wardrobeMode,lights:{levels,mood,accentHex}}));
+ const file=originalMarkup.replace(/<script type="application\/json" id="savedColors">[^<]*/,()=>'<script type="application/json" id="savedColors">'+JSON.stringify({shoesOpen:shoeOpen,realistic:photo.requested,ev:+$('exposure').value,colors:pieces.map(o=>o.hex),room2:{layout:bedroomMode,open:bedOpen,wardrobe:storageSide},display:frameMode,night,ceiling,wardrobe:wardrobeMode,lights:{levels,mood,accentHex}}));
  const url=URL.createObjectURL(new Blob([file],{type:'text/html;charset=utf-8'}));
  a.href=url;a.download='Verandah-Kallang.html';a.click();setTimeout(()=>URL.revokeObjectURL(url),10000)
 };
@@ -7515,7 +7715,7 @@ $('art').onclick=()=>frameArt('art');$('tv').onclick=()=>frameArt('tv');
 for(const {el} of labels){
  const room=el.textContent==='Dining'?'Dining area':el.textContent==='Bedroom 2'?'Bedroom':el.textContent;
  el.title='View '+room.toLowerCase();
- el.onclick=()=>{showRoom(room,room==='Kitchen'?2:0);roomSubject(room)}
+ el.onclick=()=>{if(room==='Entry')showEntry();else{showRoom(room,room==='Kitchen'?2:0);roomSubject(room)}}
 }
 
 // Full-height fittings for the interior camera. The cutaway retains its original proportions.
@@ -7698,8 +7898,8 @@ function fitKitchen(){
   // Stretch the original radiused ends around the inset key shelf.
   for(const m of parts('Shoe cabinet')){
     const {x,y}=m.position;
-    if(y===32.5)move(m,{y:50,sy:86/51});
-    else if(y===77)move(m,{y:120,sy:54/38});
+    if(m.userData.cabinetPose)continue;
+    if(y===77)move(m,{y:120,sy:54/38});
     else if(y===108)move(m,{y:196,sy:98/24});
     else if(y===121)move(m,{y:246});
     else if(y===63)move(m,{y:126,sy:238/113});
@@ -7912,7 +8112,7 @@ function fitChanges(on){
    const {x=position.x,y=position.y,z=position.z,sx=1,sy=1,sz=1,hide=false,geo}=opts;
    m.position.copy(position);m.scale.copy(scale);
    if(!cutawayShapes.has(m))m.geometry=geometry;
-   if(!m.userData.wardrobe&&!m.userData.display)m.visible=visible;
+   if(!m.userData.wardrobe&&!m.userData.display&&!m.userData.insideShoe)m.visible=visible;
    if(on){
     m.position.set(x,y,z);m.scale.set(scale.x*sx,scale.y*sy,scale.z*sz);
     if(hide)m.visible=false;
@@ -8007,6 +8207,7 @@ function buildInterior(){
  // The opening in the curved cabinet leads through to the household shelter.
  const shoe=pieces.find(o=>o.name==='Shoe cabinet');
  for(const m of shoe.group.children){
+   if(m.userData.cabinetPose){walkMove(m,m.userData.cabinetPose);continue}
    if(m.position.z===799)walkMove(m,{hide:true});
    if(!m.geometry.isExtrudeGeometry&&m.geometry.type!=='ExtrudeGeometry')continue;
    const geo=m.geometry.clone(),p=geo.attributes.position;
@@ -8081,7 +8282,7 @@ function locate(x,z){
  return x<394||z<481?'Living room':'Dining area'
 }
 function free(x,z,r=12,stepping=false){
- if(x<90||z<192||x>1252||z>1039)return false;
+ if(x<90||z<192||x>1252||z>1039||blockedByShoeDoor(x,z,r))return false;
  let inside=false;
  for(let i=0,j=outline.length-1;i<outline.length;j=i++){
   const [a,b]=outline[i],[c,d]=outline[j];
@@ -8135,13 +8336,15 @@ function enterWalk(){
  $('expandView').setAttribute('aria-pressed',!document.body.classList.contains('wide'));
  tabMode(true);walkLight();
  const room=focus==='Bedroom'?'Bedroom 2':focus;
- const index=returnView.comparing?shot:Math.max(0,refs.findIndex(r=>r.room===room));
+ const index=returnView.comparing?shot:room==='Entry'?7:
+   room==='Main bedroom'&&chosen===masterWardrobe?13:Math.max(0,refs.findIndex(r=>r.room===room));
  compare(index);
  if(room&&!returnView.comparing&&stops[room])station(stops[room]);
  if(room==='Main bedroom'){
    wardrobeView(returnView.wardrobeMode);
    if(chosen===masterWardrobe&&!returnView.comparing)faceWardrobe()
  }
+ if(room==='Entry'&&chosen===shoeCabinet&&!returnView.comparing)shoeView();
  if(room==='Bedroom 2'&&chosen===storagePiece&&!returnView.comparing)viewStorage();
  if(hadLights)setLighting(true);
  resize();canvas.focus({preventScroll:true});request()
@@ -8149,7 +8352,7 @@ function enterWalk(){
 function exitWalk(){
  if(lighting)setLighting(false);
  walking=false;look=null;clearKeys();interior.visible=false;fitChanges(false);
- canvas.classList.remove('overWardrobe');
+ canvas.classList.remove('overCabinet');
  document.body.classList.remove('walking','wide');
  focus=returnView.focus;angle=goalAngle=returnView.angle;ceiling=returnView.ceiling;
  tabMode(returnView.comparing);
@@ -8187,7 +8390,7 @@ function startLook(e){
 }
 function moveLook(e){
  if(!look){
-   if(e.pointerType==='mouse')canvas.classList.toggle('overWardrobe',wardrobeHit(e));
+   if(e.pointerType==='mouse')canvas.classList.toggle('overCabinet',!!cabinetAt(e));
    return
  }
  if(e.pointerId!==look.id)return;
@@ -8200,7 +8403,7 @@ function endLook(e){
  if(e.pointerId!==look?.id)return;
  const tap=!look.moved&&Math.hypot(e.clientX-look.x,e.clientY-look.y)<=5;
  look=null;
- if(tap&&wardrobeHit(e))wardrobeAction.click()
+ if(tap)cabinetAt(e)?.click()
 }
 for(const el of document.querySelectorAll('[data-walk]')){
  el.onpointerdown=e=>{
@@ -8264,7 +8467,7 @@ function walkFrame(t){
  eye.rotation.set(pitch,-yaw,0,'YXZ');eye.position.set(posX,eyeY,posZ);
  renderWorld(eye);
  const name=locate(posX,posZ);
- if(here!==name){canvas.classList.remove('overWardrobe');$('roomNow').innerHTML=icons['map-pin']+name;here=name;updateDesignPanel()}
+ if(here!==name){canvas.classList.remove('overCabinet');$('roomNow').innerHTML=icons['map-pin']+name;here=name;updateDesignPanel()}
  drawMap();
 }
 const map=$('miniMap'),mc=map.getContext('2d');
@@ -8299,13 +8502,19 @@ map.onclick=e=>{
 for(const room of Object.keys(stops))$('jump').add(new Option(room,room));
 $('jump').onchange=e=>{
  const name=e.target.value;
- if(stops[name])station(stops[name]);
+ if(name==='Entry')shoeView();
+ else if(stops[name])station(stops[name]);
  e.target.value='';e.target.blur()
 };
 $('expandView').onclick=()=>{
  const wide=document.body.classList.toggle('wide');$('expandView').setAttribute('aria-pressed',!wide);resize()
 };
-function recenterWalk(){if(here==='Bedroom 2')station(stops[here]);else goView(shot)}
+function recenterWalk(){
+ if(here==='Bedroom 2')station(stops[here]);
+ else if(here==='Entry'&&shot===7)shoeView();
+ else if(here==='Main bedroom'&&shot===13)faceWardrobe();
+ else goView(shot)
+}
 $('resetWalk').onclick=recenterWalk;
 $('walk').onclick=$('matchPhoto').onclick=enterWalk;
 $('leave').onclick=exitWalk;
@@ -8316,6 +8525,13 @@ function visitWalkLink(e){
  const route=location.hash.replace(/^#realistic(?:\/|$)/,'#');
  if(e&&location.hash.startsWith('#realistic'))setRealistic(true);
  if(e&&route==='#'&&location.hash==='#realistic'){if(walking)exitWalk();if(lighting)setLighting(false);$('back').click()}
+ if(route==='#shoes'||route==='#walkthrough/shoes'){
+   if(walking)exitWalk();
+   if(lighting)setLighting(false);
+   tabMode(false);showEntry();
+   if(route==='#walkthrough/shoes')enterWalk();
+   return
+ }
  if(route==='#main-wardrobe'||route==='#walkthrough/main-wardrobe'){
    if(walking)exitWalk();
    if(lighting)setLighting(false);
@@ -8524,16 +8740,88 @@ function operateWardrobe(mode){
 wardrobeShortcut.onclick=wardrobeAction.onclick=()=>operateWardrobe(wardrobeMode==='closed'?'open':'closed');
 $('openDoors').onclick=()=>operateWardrobe('open');
 $('closeDoors').onclick=()=>operateWardrobe('closed');
-function wardrobeHit(event){
- if(here!=='Main bedroom')return false;
+function cabinetAt(event){
+ if(here!=='Main bedroom'&&here!=='Entry'&&here!=='Dining area')return null;
  const rect=canvas.getBoundingClientRect();
  pointer.set((event.clientX-rect.left)*2/rect.width-1,1-(event.clientY-rect.top)*2/rect.height);
  ray.setFromCamera(pointer,eye);
  // Test the visible furniture, so the vanity in front still intercepts taps.
  const hit=ray.intersectObjects(targets,false).find(({object:m})=>m.visible&&m.parent.visible);
- return hit?.object.userData.part===masterWardrobe
+ if(!hit)return null;
+ const {part,shoeLeaf,insideShoe}=hit.object.userData;
+ if(here==='Main bedroom'&&part===masterWardrobe)return wardrobeAction;
+ if(shoeLeaf||insideShoe)return shoeAction;
+ return null
 }
 updateWardrobeButton();
+
+const shoeCabinet=pieces.find(o=>o.name==='Shoe cabinet');
+const shoeAction=$('shoeAction'),shoeShortcut=shoeAction.cloneNode(true);
+shoeShortcut.id='shoeShortcut';shoeShortcut.className='';
+shoeCabinet.row.before(shoeShortcut);
+let shoeOpen=false,shoeProgress=0,shoeMotion=null,shoeWalk;
+function showShoeAngle(t){
+ shoeProgress=t;shoeWalk=walking;
+ for(const m of shoeLeaf)m.rotation.y=t*shoeSwing;
+ for(const m of shoeContents)m.visible=t>0&&(walking||!m.userData.upperShelf);
+ for(const m of shoeCaps)m.visible=walking||t===0;
+ renderer.shadowMap.needsUpdate=true
+}
+function setShoes(open,instant=false){
+ shoeOpen=!!open;
+ const to=Number(shoeOpen);
+ for(const b of [shoeAction,shoeShortcut]){
+   b.querySelector('span').textContent=shoeOpen?'Close shoe cabinet':'Open shoe cabinet';
+   b.setAttribute('aria-expanded',shoeOpen)
+ }
+ if(reduced||instant||to===shoeProgress){shoeMotion=null;showShoeAngle(to)}
+ else shoeMotion={start:performance.now(),from:shoeProgress,to,duration:Math.max(220,890*Math.abs(to-shoeProgress))};
+ request()
+}
+function updateShoeMotion(t){
+ if(shoeMotion){
+   const s=shoeMotion,f=THREE.MathUtils.clamp((t-s.start)/s.duration,0,1);
+   showShoeAngle(THREE.MathUtils.lerp(s.from,s.to,f*f*(3-2*f)));
+   if(f===1)shoeMotion=null;else request()
+ }else if(shoeWalk!==walking)showShoeAngle(shoeProgress)
+}
+function shoeView(){station([347,850,276,700,132,-6,86])}
+function showEntry(){
+ showRoom('Entry',1);
+ select(shoeCabinet)
+}
+function operateShoes(){
+ if(walking){
+   clearKeys();
+   const p=new THREE.Vector3(275,119,707).project(eye);
+   if(posZ<795||Math.abs(p.x)>.65||Math.abs(p.y)>.68||Math.abs(p.z)>1)shoeView()
+ }else if(comparing&&focus==='Dining area'){
+   if(Math.sin(goalAngle)<.5)showRoom('Dining area',1)
+ }else if(focus!=='Entry'||Math.sin(goalAngle)<.5)showEntry();
+ setShoes(!shoeOpen)
+}
+shoeAction.onclick=shoeShortcut.onclick=operateShoes;
+function syncShoeAction(){
+ const show=walking?(here==='Entry'&&$('kitchenSlide').hidden):!lighting&&
+   (focus==='Entry'||focus==='Dining area'&&chosen===shoeCabinet);
+ if(shoeAction.hidden===show)shoeAction.hidden=!show;
+ if(shoeShortcut.hidden!==show)shoeShortcut.hidden=show
+}
+// Distance to the curved panel in its local coordinates. During movement,
+// keep the swept area clear so the door cannot pass through the viewer.
+function blockedByShoeDoor(x,z,r){
+ if(x<230||x>404||z<650||z>810)return false;
+ const dx=x-shoeHinge.x,dz=z-shoeHinge.y;
+ if(shoeMotion&&x>253&&z>680&&Math.hypot(dx,dz)<90+r)return true;
+ const a=shoeProgress*shoeSwing,s=Math.sin(a),c=Math.cos(a);
+ const u=shoeHinge.x+dx*c-dz*s,v=shoeHinge.y+dx*s+dz*c;
+ for(const p of shoeArc){
+   if((u-p.x)**2+(v-p.y)**2<(r+1.4)**2)return true;
+   if(x>=235&&x<=p.x&&z>=669&&z<=p.y)return true
+ }
+ return false
+}
+setShoes(config.shoesOpen,true);
 
 const ctrl={},markers=[],moods=[],levelsBeforeOff={};
 const coveInk={coveA:'#11675f',coveB:'#a2512b',coveC:'#76578c'};
