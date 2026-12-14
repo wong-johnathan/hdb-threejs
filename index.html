@@ -497,6 +497,29 @@ body:not(.real) #cameraButton{display:none}
  #cameraTray,.walking #cameraTray{left:auto;right:12px;top:53px;max-height:75%;overflow:auto}
 }
 
+#wardrobeAction,#wardrobeShortcut{
+  color:#fff;background:#367259;border:1px solid #2f634e;
+  font-size:14px;font-weight:900;gap:8px;white-space:nowrap;
+  padding:10px 15px;min-height:42px
+}
+#wardrobeAction{position:absolute;right:calc(var(--gap) + 7px);bottom:calc(var(--gap) + 10px);box-shadow:0 0 0 2px #fffaf0,0 4px 12px #36221542}
+#wardrobeAction svg,#wardrobeShortcut svg{width:19px;height:19px}
+#wardrobeShortcut{width:100%;min-height:36px;margin:4px 0 6px;font-size:13px;border-radius:12px;padding:6px}
+#wardrobeAction[aria-expanded=true],#wardrobeShortcut[aria-expanded=true]{background:#e2f2df;color:#295a46;border-color:#89b496}
+#wardrobeAction:hover,#wardrobeShortcut:hover{filter:brightness(1.07)}
+.walking #wardrobeAction{bottom:84px;right:22px}
+.walking #model.overWardrobe{cursor:pointer!important}
+@media(max-width:1100px){
+ body:not(.walking) #wardrobeAction{bottom:calc(var(--gap) + 70px);right:18px}
+ #wardrobeAction{font-size:13px;padding:8px 12px;min-height:38px}
+}
+@media(max-width:1010px){.walking #wardrobeAction{bottom:66px;right:13px}}
+@media(max-width:800px) and (orientation:portrait),(max-width:710px){
+ body:not(.walking) #wardrobeAction{bottom:61px;right:13px}
+ .walking #wardrobeAction{bottom:63px}
+ #wardrobeShortcut{font-size:12px;gap:5px}
+}
+
 </style>
 </head>
 <body>
@@ -541,6 +564,10 @@ body:not(.real) #cameraButton{display:none}
  <label>Longest edge<select id="renderPixels"><option value="1280">1280 px</option><option value="2048" selected>2048 px</option><option value="2560">2560 px</option></select></label>
  <button id="savePNG" data-icon="download">Save PNG</button>
 </div>
+<button id="wardrobeAction" class="pill" hidden aria-expanded="false">
+ <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6a3 3 0 1 1 4.4 2.65Q12 9.3 12 11v.5M12 11.5 2.8 17a1.5 1.5 0 0 0 .8 2.8h16.8a1.5 1.5 0 0 0 .8-2.8Z"/></svg>
+ <span>Open wardrobe</span>
+</button>
 <div id="walkHead" class="walkOnly"><button id="leave" class="pill" data-icon="arrow-left">Dollhouse</button><span id="roomNow" data-icon="map-pin"></span></div>
 <button class="pill walkOnly" id="kitchenSlide" aria-pressed="false" hidden data-icon="door-closed"><span>Open panels</span></button>
 <div id="walkingPad" class="walkOnly" aria-label="Movement controls">
@@ -609,7 +636,7 @@ body:not(.real) #cameraButton{display:none}
 <footer id="footer">
 <div class="line"><h3 id="colorName" aria-live="polite"></h3><button id="reset" data-icon="rotate-ccw">Reset all</button></div>
 <div id="displayMode" hidden><button id="art" data-icon="image">Artwork</button><button id="tv" data-icon="tv">TV</button></div>
-<div id="wardrobeMode" hidden><button id="openDoors">Open</button><button id="closeDoors">Closed</button></div>
+<div id="wardrobeMode" role="group" aria-label="Corner wardrobe doors" hidden><button id="openDoors">Open</button><button id="closeDoors">Closed</button></div>
 <div id="storageControls" hidden><div class="storageBtns" role="group" aria-label="Sliding wardrobe doors"><button data-storage="left" title="Slide open the hanging section">Left</button><button data-storage="closed" title="Close both doors">Closed</button><button data-storage="right" title="Slide open the shelves">Right</button></div></div>
 <div id="swatches"></div>
 <label id="custom"><span id="spectrum" data-icon="pipette"></span><b>Custom color</b><span id="hex"></span><i id="chip"></i><input type="color" id="picker" aria-label="Custom color"></label>
@@ -6767,6 +6794,7 @@ function wardrobeView(mode){
  }
  $('openDoors').setAttribute('aria-pressed',mode==='open');
  $('closeDoors').setAttribute('aria-pressed',mode==='closed');
+ if($('sensorDoor'))updateWardrobeButton();
  renderer.shadowMap.needsUpdate=true;request()
 }
 function setNight(flag){
@@ -7208,7 +7236,10 @@ function select(o){
  if(o===lowerBed&&!bedOpen&&!walking)setBedOpen(true);
  if(focus&&!belongs(o,focus))showRoom(o.room,o.room==='Kitchen'?2:0);
  if(!comparing&&o.name==='Frame TV'&&Math.cos(goalAngle)>0)rotate(2);
- if(!comparing&&o.name==='Corner wardrobe'&&(Math.cos(goalAngle)>0||Math.sin(goalAngle)<0))rotate(Math.round((defaultAngle+Math.PI-goalAngle)/(Math.PI/2))%4);
+ if(!comparing&&!walking&&o.name==='Corner wardrobe'){
+   if(!focus)showRoom('Main bedroom',2);
+   else if(Math.cos(goalAngle)>-.7)rotate(Math.round((defaultAngle+Math.PI-goalAngle)/(Math.PI/2))%4)
+ }
  if(o.overhead&&!ceiling)toggleCeiling();
  if(o===storagePiece&&!walking&&!comparing&&Math.cos(goalAngle)>-.7)rotate(Math.round((defaultAngle+Math.PI-goalAngle)/(Math.PI/2))%4);
  $('storageControls').hidden=o!==storagePiece;
@@ -7375,6 +7406,7 @@ function frame(t){
  if(u===1)o.from=null;else request()
  }
  updateSecondRoom(t);rebuildField();if(walking)walkFrame(t);else{pose();draw()}
+ syncWardrobeAction()
 }
 const config=JSON.parse($('savedColors').textContent);const saved=config.colors||config;
 for(let obj of pieces){
@@ -7478,7 +7510,7 @@ $('referenceTab').onclick=()=>{
 $('furnitureTab').onclick=()=>{if(lighting)setLighting(false);tabMode(false)};
 $('back').onclick=()=>{showRoom('');tabMode(false)};
 $('night').onclick=()=>{toggleSky()};
-$('openDoors').onclick=()=>wardrobeView('open');$('closeDoors').onclick=()=>wardrobeView('closed');
+
 $('art').onclick=()=>frameArt('art');$('tv').onclick=()=>frameArt('tv');
 for(const {el} of labels){
  const room=el.textContent==='Dining'?'Dining area':el.textContent==='Bedroom 2'?'Bedroom':el.textContent;
@@ -8106,6 +8138,10 @@ function enterWalk(){
  const index=returnView.comparing?shot:Math.max(0,refs.findIndex(r=>r.room===room));
  compare(index);
  if(room&&!returnView.comparing&&stops[room])station(stops[room]);
+ if(room==='Main bedroom'){
+   wardrobeView(returnView.wardrobeMode);
+   if(chosen===masterWardrobe&&!returnView.comparing)faceWardrobe()
+ }
  if(room==='Bedroom 2'&&chosen===storagePiece&&!returnView.comparing)viewStorage();
  if(hadLights)setLighting(true);
  resize();canvas.focus({preventScroll:true});request()
@@ -8113,6 +8149,7 @@ function enterWalk(){
 function exitWalk(){
  if(lighting)setLighting(false);
  walking=false;look=null;clearKeys();interior.visible=false;fitChanges(false);
+ canvas.classList.remove('overWardrobe');
  document.body.classList.remove('walking','wide');
  focus=returnView.focus;angle=goalAngle=returnView.angle;ceiling=returnView.ceiling;
  tabMode(returnView.comparing);
@@ -8149,12 +8186,22 @@ function startLook(e){
  canvas.setPointerCapture(e.pointerId);look={id:e.pointerId,x:e.clientX,y:e.clientY,yaw,pitch}
 }
 function moveLook(e){
- if(!look||e.pointerId!==look.id)return;
+ if(!look){
+   if(e.pointerType==='mouse')canvas.classList.toggle('overWardrobe',wardrobeHit(e));
+   return
+ }
+ if(e.pointerId!==look.id)return;
+ if(Math.hypot(e.clientX-look.x,e.clientY-look.y)>5)look.moved=true;
  const sensitivity=2.2/Math.max(350,Math.min(W,H));
  yaw=look.yaw-(e.clientX-look.x)*sensitivity;
  pitch=THREE.MathUtils.clamp(look.pitch+(e.clientY-look.y)*sensitivity,-1.33,1.33);request()
 }
-function endLook(e){if(e.pointerId===look?.id)look=null}
+function endLook(e){
+ if(e.pointerId!==look?.id)return;
+ const tap=!look.moved&&Math.hypot(e.clientX-look.x,e.clientY-look.y)<=5;
+ look=null;
+ if(tap&&wardrobeHit(e))wardrobeAction.click()
+}
 for(const el of document.querySelectorAll('[data-walk]')){
  el.onpointerdown=e=>{
   e.preventDefault();el.setPointerCapture(e.pointerId);
@@ -8217,7 +8264,7 @@ function walkFrame(t){
  eye.rotation.set(pitch,-yaw,0,'YXZ');eye.position.set(posX,eyeY,posZ);
  renderWorld(eye);
  const name=locate(posX,posZ);
- if(here!==name){$('roomNow').innerHTML=icons['map-pin']+name;here=name;updateDesignPanel()}
+ if(here!==name){canvas.classList.remove('overWardrobe');$('roomNow').innerHTML=icons['map-pin']+name;here=name;updateDesignPanel()}
  drawMap();
 }
 const map=$('miniMap'),mc=map.getContext('2d');
@@ -8269,6 +8316,13 @@ function visitWalkLink(e){
  const route=location.hash.replace(/^#realistic(?:\/|$)/,'#');
  if(e&&location.hash.startsWith('#realistic'))setRealistic(true);
  if(e&&route==='#'&&location.hash==='#realistic'){if(walking)exitWalk();if(lighting)setLighting(false);$('back').click()}
+ if(route==='#main-wardrobe'||route==='#walkthrough/main-wardrobe'){
+   if(walking)exitWalk();
+   if(lighting)setLighting(false);
+   tabMode(false);showRoom('Main bedroom',2);select(masterWardrobe);
+   if(route==='#walkthrough/main-wardrobe')enterWalk();
+   return
+ }
  const layout=/^#(walkthrough\/)?(guest-room|nursery|trundle|bedroom-2)(\/wardrobe)?$/.exec(route);
  if(layout&&!(layout[1]&&layout[2]==='bedroom-2')){
    if(walking)exitWalk();
@@ -8425,6 +8479,62 @@ for(const button of document.querySelectorAll('[data-storage]')){
  }
 }
 
+// The same action is available while choosing furniture and while walking,
+// including when the map and reference panel are collapsed.
+const masterWardrobe=pieces.find(o=>o.name==='Corner wardrobe');
+const wardrobeAction=$('wardrobeAction');
+const wardrobeShortcut=wardrobeAction.cloneNode(true);
+wardrobeShortcut.id='wardrobeShortcut';
+wardrobeShortcut.className='';
+masterWardrobe.row.before(wardrobeShortcut);
+function syncWardrobeAction(){
+ const inRoom=walking?here==='Main bedroom':focus==='Main bedroom'&&!lighting;
+ if(wardrobeAction.hidden===inRoom)wardrobeAction.hidden=!inRoom;
+ if(wardrobeShortcut.hidden!==inRoom)wardrobeShortcut.hidden=inRoom;
+}
+function updateWardrobeButton(){
+ const open=wardrobeMode==='open',text=open?'Close wardrobe':'Open wardrobe';
+ for(const b of [wardrobeAction,wardrobeShortcut]){
+   b.querySelector('span').textContent=text;
+   b.setAttribute('aria-expanded',open)
+ }
+ const sensor=$('sensorDoor');
+ if(sensor){sensor.textContent=text;sensor.setAttribute('aria-pressed',open)}
+}
+function faceWardrobe(){
+ // Look just over the dressing table at the central hanging space.
+ station([1100,386,1129,586,133,-3,74])
+}
+function wardrobeVisible(){
+ const p=new THREE.Vector3(1129,125,578).project(eye);
+ return posZ<504&&posX>977&&Math.abs(p.x)<.64&&Math.abs(p.y)<.6&&Math.abs(p.z)<1
+}
+function operateWardrobe(mode){
+ if(walking){
+   clearKeys();
+   if(!wardrobeVisible())faceWardrobe();
+   returnView.wardrobeMode=mode
+ }else{
+   // Present the open side of the cabinet without resetting a good view.
+   if(focus!=='Main bedroom'||Math.cos(goalAngle)>-.7)showRoom('Main bedroom',2);
+   if(!comparing&&chosen!==masterWardrobe)select(masterWardrobe)
+ }
+ wardrobeView(mode)
+}
+wardrobeShortcut.onclick=wardrobeAction.onclick=()=>operateWardrobe(wardrobeMode==='closed'?'open':'closed');
+$('openDoors').onclick=()=>operateWardrobe('open');
+$('closeDoors').onclick=()=>operateWardrobe('closed');
+function wardrobeHit(event){
+ if(here!=='Main bedroom')return false;
+ const rect=canvas.getBoundingClientRect();
+ pointer.set((event.clientX-rect.left)*2/rect.width-1,1-(event.clientY-rect.top)*2/rect.height);
+ ray.setFromCamera(pointer,eye);
+ // Test the visible furniture, so the vanity in front still intercepts taps.
+ const hit=ray.intersectObjects(targets,false).find(({object:m})=>m.visible&&m.parent.visible);
+ return hit?.object.userData.part===masterWardrobe
+}
+updateWardrobeButton();
+
 const ctrl={},markers=[],moods=[],levelsBeforeOff={};
 const coveInk={coveA:'#11675f',coveB:'#a2512b',coveC:'#76578c'};
 const symbolInk={D:'#bb692b',T:'#357858',P:'#704f86',F:'#397a88',V:'#81589d'};
@@ -8498,10 +8608,6 @@ function updateLights(){
  updateWardrobeButton();
  fieldDirty=true;request()
 }
-function updateWardrobeButton(){
- $('sensorDoor').textContent=wardrobeMode==='open'?'Close wardrobe':'Open wardrobe';
- $('sensorDoor').setAttribute('aria-pressed',wardrobeMode==='open')
-}
 $('restoreLights').onclick=()=>{accentHex='#8174ff';applyMood(0)};
 $('mute').onclick=()=>{
  if(Object.values(levels).some(n=>n>0)){allOffBackup={levels,mood};levels=lightPreset(4);mood=-1}
@@ -8557,7 +8663,11 @@ for(const [group,rows] of lightGroups){
    }
    if(id==='wardrobe'){
      const b=create('button',row,'doorState');b.id='sensorDoor';
-     b.onclick=()=>{wardrobeView(wardrobeMode==='open'?'closed':'open');updateWardrobeButton()}
+     b.onclick=()=>{
+       const mode=wardrobeMode==='open'?'closed':'open';
+       if(walking)returnView.wardrobeMode=mode;
+       wardrobeView(mode)
+     }
    }
    ctrl[id]={button,row,output,slider,title}
  }
