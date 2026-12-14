@@ -762,6 +762,120 @@ body:not(.walking) #bathGuide,.walking #bathGuide:not([hidden])~#gallery{display
  #hostNote{font-size:11px}
 }
 
+#vrLaunch{
+  width:min(438px,calc(100vw - 28px));max-width:none;max-height:calc(100dvh - 28px);
+  padding:19px 26px 20px;border:1px solid #ebdcc6;border-radius:28px;
+  color:var(--brown);background:var(--paper);box-shadow:0 5px 0 #ad76412e,0 22px 74px #40250d40;
+  font:750 15px/1.35 Nunito,system-ui,sans-serif;overscroll-behavior:contain;
+  overflow:auto;scrollbar-width:thin;scrollbar-color:#d8c5aa transparent
+}
+#vrLaunch::backdrop{background:#34251e66;backdrop-filter:blur(6px)}
+#vrLaunch #closeVR{
+  position:absolute;right:12px;top:12px;width:40px;height:40px;border-radius:50%;
+  background:#f8efdf;color:#81614d
+}
+#vrLaunch #closeVR:hover{color:var(--brown);background:#f3e3c9}
+#vrLaunch .vrTop{display:flex;flex-direction:column;align-items:center;gap:4px;margin-bottom:17px}
+#vrLaunch .vrArt{display:block;width:178px;height:auto}
+#vrLaunch #vrHeading{font:580 30px/1.1 Fredoka,sans-serif;letter-spacing:-.35px}
+#vrLaunch .vrRoom label{display:inline-block;margin:0 0 6px 2px;font-size:14px;font-weight:900}
+#vrLaunch .vrPicker{position:relative;color:var(--green)}
+#vrLaunch .vrPicker svg{position:absolute;top:50%;transform:translateY(-50%);pointer-events:none}
+#vrLaunch .vrPicker svg:first-child{left:14px}
+#vrLaunch .vrPicker svg:last-child{right:17px}
+#vrLaunch #vrStart{
+  appearance:none;-webkit-appearance:none;width:100%;min-height:48px;padding:8px 44px 8px 42px;
+  border:1.5px solid #cfdfc7;background:#f1f8ed;border-radius:15px;cursor:pointer;
+  font:850 16px/1.25 Nunito,system-ui,sans-serif;color:#2e624c;text-overflow:ellipsis
+}
+#vrLaunch #vrStart:hover{border-color:#7fa58a}
+#vrLaunch .vrGuide{
+  display:grid;grid-template-columns:max-content 1fr;align-items:center;gap:12px 24px;
+  padding:17px 2px;margin:16px 0 18px;border-block:1px dashed #e1d1bb;
+  font-size:14.5px;line-height:1.32
+}
+#vrLaunch .vrGuide dt{display:flex;align-items:center;gap:6px;color:#416f56;font-weight:900}
+#vrLaunch .vrGuide dd{margin:0;color:#6c5342}
+#vrLaunch .vrGuide kbd{
+  display:inline-grid;place-items:center;background:#e5f1df;border:1px solid #c8ddbf;
+  box-shadow:0 2px #c8ddbf;border-radius:50%;width:24px;height:24px;
+  font:600 14px/1 Fredoka,sans-serif;color:#326246
+}
+#vrLaunch .vrActions{text-align:center}
+#vrLaunch #vrStatus{font-size:14px;line-height:1.4;margin:0 0 12px;overflow-wrap:anywhere;color:#76553b}
+#vrLaunch #vrStatus:empty{display:none}
+#vrLaunch #vrSecure:not([hidden]){
+  display:inline-flex;padding:6px;align-items:center;gap:6px;font-weight:900;
+  margin:0 0 10px;text-underline-offset:3px;color:#306947
+}
+#vrLaunch :is(#enterVR,#copyVR){
+  width:100%;min-height:50px;border-radius:16px;background:#397459;color:#fff;
+  font:580 19px Fredoka,sans-serif;box-shadow:0 3px 0 #28543e;letter-spacing:.1px
+}
+#vrLaunch :is(#enterVR,#copyVR):hover:enabled{background:#2f654d}
+#vrLaunch :is(#enterVR,#copyVR):active:enabled{transform:translateY(2px);box-shadow:0 1px 0 #28543e}
+#vrLaunch :is(#enterVR,#copyVR):disabled{background:#e4e8dd;color:#586255;box-shadow:0 2px 0 #cfd6c8;cursor:default;transform:none}
+#vrLaunch #vrSafety{display:flex;align-items:center;justify-content:center;gap:6px;margin:15px 0 0;color:#826854;font-size:13px;line-height:1.4}
+#vrLaunch #vrSafety svg{color:#8f744e}
+@media(max-width:430px){
+  #vrLaunch{padding:16px 18px 18px;border-radius:24px}
+  #vrLaunch .vrArt{width:155px}
+  #vrLaunch #vrHeading{font-size:27px}
+  #vrLaunch .vrGuide{gap:11px 15px;font-size:14px;padding-inline:0}
+}
+@media(max-height:620px){
+  #vrLaunch{padding-block:13px}
+  #vrLaunch .vrTop{flex-direction:row;gap:9px;margin:0 40px 10px 0}
+  #vrLaunch .vrArt{width:min(100px,23vw)}
+  #vrLaunch #vrHeading{font-size:clamp(21px,5.8vw,26px)}
+  #vrLaunch .vrGuide{padding-block:12px;gap:8px 14px;margin-block:12px}
+  #vrLaunch #vrSafety{margin-top:11px}
+  #vrLaunch #closeVR{top:10px;right:10px}
+}
+@media(min-width:640px) and (max-height:480px){
+  #vrLaunch[open]{
+    width:min(740px,calc(100vw - 28px));display:grid;align-items:center;grid-template-columns:1fr 1.15fr;
+    grid-template-areas:"title title" "room guide" "actions guide";gap:10px 24px;
+    padding:12px 22px 17px
+  }
+  #vrLaunch .vrTop{grid-area:title;justify-content:center;margin:0 38px}
+  #vrLaunch .vrRoom{grid-area:room}
+  #vrLaunch .vrGuide{grid-area:guide;margin:0;gap:12px 16px;border:0;border-left:1px dashed #e1d1bb;padding:4px 0 4px 22px}
+  #vrLaunch .vrActions{grid-area:actions}
+}
+
+#tools #vrButton{background:#ffebc7;border-color:#edd6a9;color:#704625}
+#tools #vrButton:hover{background:#ffdf9e}
+.walking #tools #vrButton{position:fixed;top:74px;left:139px}
+.walking #vrButton span{display:none}
+@media(max-width:1010px){.walking #tools #vrButton{top:57px;left:116px;width:38px;height:38px}}
+@media(max-width:710px){.walking #tools #vrButton{top:57px;left:107px;width:35px;height:35px}}
+@media(max-width:1380px) {
+ body:not(.walking) #tools :is(#walk,#vrButton) span {display:none}
+ body:not(.walking) #tools :is(#walk,#vrButton) {width:42px;padding:0}
+}
+@media(max-width:965px) {
+ body:not(.walking) #tools {gap:4px}
+ body:not(.walking) #tools :is(button,#walk) {width:31px;height:31px;padding:0}
+ header .house {display:none}
+}
+@media(min-width:711px) and (max-width:805px) {
+ header p {font-size:10px;gap:4px}
+ body:not(.walking) #tools {gap:3px;right:8px}
+ body:not(.walking) #tools :is(button,#walk) {width:27px;height:27px}
+}
+@media(max-width:460px) {
+ body:not(.walking) #tools :is(button,#walk) {width:28px;height:28px}
+ header p {font-size:10px;gap:4px}
+}
+@media(max-width:375px) {
+ body:not(.walking) #tools {gap:2px;right:3px}
+ body:not(.walking) #tools :is(button,#walk) {width:25px;height:26px}
+ header p {font-size:9px;gap:2px}
+ header h1 {font-size:15px}
+}
+@media(min-width:1011px) and (max-width:1120px){.walking #styleTools{right:170px}}
+
 </style>
 </head>
 <body>
@@ -784,6 +898,7 @@ body:not(.walking) #bathGuide,.walking #bathGuide:not([hidden])~#gallery{display
 <div><h1>Verandah @ Kallang</h1><p>4-room HDB <i></i> 90 m² interior <button id="info" title="Dimensions and source" aria-label="Dimensions and source" data-icon="info"></button></p></div>
 </header>
 <div id="tools">
+<button class="pill" id="vrButton" aria-haspopup="dialog" title="Explore in VR" aria-label="Explore in VR"><svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 10q0-4 4-4h12q4 0 4 4v5q0 3-3 3h-3.5c-1.7 0-2-2.3-3.5-2.3S10.2 18 8.5 18H5q-3 0-3-3Z M6.8 10.8v2.4M12 10v2.4M17.2 10.8v2.4"/></svg><span>VR</span></button>
 <button class="pill" id="walk" data-icon="footprints" title="First-person walkthrough" aria-label="Start walkthrough"><span>Walkthrough</span></button>
 <button class="pill walkOnly" id="walkLights" data-icon="lightbulb" title="Lighting controls" aria-label="Lighting controls" aria-pressed="false"></button>
 <button class="pill walkOnly" id="expandView" data-icon="panel-right" title="Toggle floor map and references" aria-label="Toggle walk panel" aria-pressed="true"></button>
@@ -965,6 +1080,76 @@ body:not(.walking) #bathGuide,.walking #bathGuide:not([hidden])~#gallery{display
 <label id="custom"><span id="spectrum" data-icon="pipette"></span><b>Custom color</b><span id="hex"></span><i id="chip"></i><input type="color" id="picker" aria-label="Custom color"></label>
 </footer>
 </aside>
+<dialog id="vrLaunch" aria-labelledby="vrHeading" aria-describedby="vrSafety vrStatus">
+  <button type="button" id="closeVR" aria-label="Close VR setup">
+    <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+  </button>
+  <div class="vrTop">
+    <svg class="vrArt" viewBox="0 0 216 112" width="180" height="94" fill="none" aria-hidden="true">
+      <path d="M20 69C18 44 47 47 64 25S119 1 149 22s46 16 47 44-23 32-51 30c-36-3-47 14-82 5S22 93 20 69Z" fill="#dcf0d9"/>
+      <g stroke="#bb803d" stroke-width="1.6" stroke-linejoin="round" fill="#ffd585">
+        <path d="m43 15 2.5 7.5L53 25l-7.5 2.5L43 35l-2.5-7.5L33 25l7.5-2.5Z"/>
+        <path d="m176 12 2 6 6 2-6 2-2 6-2-6-6-2 6-2Z"/>
+      </g>
+      <path d="M18 42h8m-4-4v8m169-10h8m-4-4v8" stroke="#64916d" stroke-width="2.8" stroke-linecap="round"/>
+      <ellipse cx="109" cy="93" rx="61" ry="6" fill="#bbd6b6"/>
+      <g stroke="#614e40" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M52 64c0-28 15-46 56-46s56 18 56 46h-12c0-22-9-34-44-34S64 42 64 64Z" fill="#f9f3e6"/>
+        <path d="M64 57c2-18 12-30 44-30s42 12 44 30Z" fill="#536661"/>
+        <path d="M94 43q0-29 7-29h14q7 0 7 29" fill="#fffcf3"/>
+        <path d="M99 38q.5-12 2-16" stroke="#d5cebf" stroke-width="2"/>
+        <rect x="45" y="49" width="126" height="24" rx="8" fill="#d8d5c9"/>
+        <path d="M60 55q0-12 14-15h68q14 3 14 15v17q0 15-15 15h-17q-6 0-10-6-6-8-12 0-4 6-10 6H75q-15 0-15-15Z" fill="#51605f"/>
+        <path d="M55 57q0-14 14-17a228 228 0 0 1 78 0q14 3 14 17v11q0 14-15 14h-19q-6 0-11-5-8-7-16 0-5 5-11 5H70q-15 0-15-14Z" fill="#fffdf7"/>
+        <path d="M58 65q5 10 17 10h15q5 0 10-4 8-6 16 0 5 4 11 4h15q12 0 16-10v4q0 10-12 10h-19q-6 0-10-5-9-7-18 0-5 5-10 5H70q-12 0-12-10Z" fill="#e8e1d3" stroke="none"/>
+        <path d="M76 44q30-5 64 0" stroke="#e7ded1" stroke-width="2"/>
+        <g stroke="#3d4445" stroke-width="2" fill="#414949">
+          <rect x="77" y="50" width="8" height="19" rx="4" transform="rotate(9 81 59)"/>
+          <rect x="104" y="49" width="8" height="17" rx="4"/>
+          <rect x="131" y="50" width="8" height="19" rx="4" transform="rotate(-9 135 59)"/>
+        </g>
+        <path d="M81.7 54h.1m26.2-.5h.1m26.2.5h.1" stroke="#aad3cd" stroke-width="3.6"/>
+        <g id="vrHandset" transform="rotate(-23 37 76)">
+          <path d="M27 72q2 4 3 17t7 13q9 0 9-13l1-15" fill="#efe9d9"/>
+          <path d="M36 86v7" stroke="#fffdf6" stroke-width="4"/>
+          <path d="M21 64q0-16 16-16t16 16q0 15-16 15T21 64Z" fill="#fffdf6"/>
+          <ellipse cx="37" cy="61.5" rx="12.1" ry="10.6" fill="#45544f" stroke-width="1.9"/>
+          <circle cx="33.5" cy="59" r="4.3" fill="#c6e5c9" stroke="#343d39" stroke-width="1.7"/>
+          <path d="M43 61h.1M39 66h.1" stroke="#ffc991" stroke-width="3.3"/>
+        </g>
+        <use href="#vrHandset" transform="translate(216) scale(-1 1)"/>
+      </g>
+    </svg>
+    <h2 id="vrHeading">Explore in VR</h2>
+  </div>
+  <div class="vrRoom">
+    <label for="vrStart">Starting room</label>
+    <div class="vrPicker">
+      <svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.7"/></svg>
+      <select id="vrStart"></select>
+      <svg width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>
+    </div>
+  </div>
+  <dl class="vrGuide" aria-label="Controller guide">
+    <dt>Left stick</dt><dd>Walk</dd>
+    <dt>Right stick</dt><dd>Snap turn</dd>
+    <dt>Point + trigger</dt><dd>Teleport or use furniture</dd>
+    <dt><kbd>B</kbd> or <kbd>Y</kbd></dt><dd>Open the menu to switch rooms or exit VR</dd>
+  </dl>
+  <div class="vrActions">
+    <p id="vrStatus" role="status" aria-live="polite"></p>
+    <a id="vrSecure" target="_blank" rel="noopener noreferrer" hidden>Open secure page
+      <svg width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M15 4h5v5m0-5L9 15m1-10H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/></svg>
+    </a>
+    <button type="button" id="enterVR">Enter VR</button>
+    <button type="button" id="copyVR" hidden><svg width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" stroke-linejoin="round" stroke-width="2" fill="none" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M5 16a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2"/></svg><span>Copy Quest link</span></button>
+    <p id="vrSafety">
+      <svg width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none" aria-hidden="true"><path d="M12 2 4 5v6c0 6 5 9 8 11 3-2 8-5 8-11V5Z"/><path d="m9 11.5 2.2 2.2 4-4.3"/></svg>
+      Keep your play area clear.
+    </p>
+  </div>
+</dialog>
+
 <dialog id="lightbox">
  <div class="line"><h3 id="fullCaption"></h3><button id="dismiss" data-icon="x" aria-label="Close photo"></button></div>
  <img id="bigPhoto" alt="">
@@ -8655,7 +8840,9 @@ const labels=[
 let magnification, W,H,zoom=1,goalZoom=1,angle=-Math.PI*.17,goalAngle=angle,dx=0,dy=0,travel;
 const pivot=new THREE.Vector3(672,25,586);
 let walking=false;
+let inVR=false;
 function resize(){
+ if(inVR)return;
  W=view.clientWidth;H=view.clientHeight;
  renderer.setPixelRatio(walking?Math.min(1.35,window.devicePixelRatio):Math.min(2,Math.max(1.3,window.devicePixelRatio)));
  renderer.setSize(W,H,false);selection.setSize(Math.round(W*1.4),Math.round(H*1.4));
@@ -8758,6 +8945,7 @@ canvas.onpointerup=e=>{if(walking)return endLook(e);
 canvas.onpointercancel=()=>{if(walking){look=null;return}drag=null;hover(null)};
 canvas.onpointerleave=()=>hover(null);
 window.onkeydown=e=>{
+ if(inVR||$('vrLaunch').open)return;
  if(!$('blindTray').hidden){
    if(e.key==='Escape'){setBlindTray(false);$('blindsButton').focus();return}
    if($('blindTray').contains(e.target))return
@@ -8779,10 +8967,11 @@ window.onkeydown=e=>{
  if(e.key==='0')$('fit').click()
 };
 function request(){
+ if(inVR)return;
  if(!needsFrame){needsFrame=true;requestAnimationFrame(frame)}
 }
 function frame(t){
- needsFrame=false;
+ needsFrame=false;if(inVR)return;
  if(travel){
  const u=reduced?1:Math.min(1,Math.max(0,t-travel.start)/540),s=u*u*(3-2*u);
  angle=travel.old+(goalAngle-travel.old)*s;
@@ -9946,10 +10135,7 @@ function updateKitchen(dt){
  const facing=(556-posX)*Math.sin(yaw)-(807-posZ)*Math.cos(yaw);
  $('kitchenSlide').hidden=!(posX>360&&!(posX>727&&posZ<822&&posZ>632)&&posX<845&&posZ>483&&posZ<978&&facing>52&&away>48)
 }
-function walkFrame(t){
- const dt=lastTick?THREE.MathUtils.clamp((t-lastTick)/1000,0,.095):.02;lastTick=t;
- if(keys.size){advance(dt);request()}
- clearDiningSpace();
+function updateDoors(dt){
  updateKitchen(dt);
  for(const d of sliders){
    const distance=d.vertical?Math.hypot(posX-d.x,(posZ-d.z)*.72):Math.hypot((posX-d.x)*.62,posZ-d.z);
@@ -9960,6 +10146,12 @@ function walkFrame(t){
     for(const [m,x] of d.parts)m.position[d.vertical?'z':'x']=x+offset
    }
  }
+}
+function walkFrame(t){
+ const dt=lastTick?THREE.MathUtils.clamp((t-lastTick)/1000,0,.095):.02;lastTick=t;
+ if(keys.size){advance(dt);request()}
+ clearDiningSpace();
+ updateDoors(dt);
  eye.aspect=W/H;
  eye.fov=THREE.MathUtils.clamp(2*Math.atan(Math.tan(lens*rad/2)*Math.pow(4/3/eye.aspect,.56))/rad,46,99);
  eye.updateProjectionMatrix();
@@ -10030,6 +10222,7 @@ canvas.tabIndex=-1;
 
 // A direct link can open a numbered photo angle or face the Bedroom 2 doorway.
 function visitWalkLink(e){
+ if(inVR)return;
  const route=location.hash.replace(/^#realistic(?:\/|$)/,'#');
  if(e&&location.hash.startsWith('#realistic'))setRealistic(true);
  if(e&&route==='#'&&location.hash==='#realistic'){if(walking)exitWalk();if(lighting)setLighting(false);$('back').click()}
@@ -10201,7 +10394,7 @@ function updateExtractors(t){
      for(const m of v.rotors)m.rotation.z=b.angle
    }
  }
- if(running&&!ventTimer)ventTimer=setTimeout(()=>{ventTimer=0;request()},32)
+ if(running&&!inVR&&!ventTimer)ventTimer=setTimeout(()=>{ventTimer=0;request()},32)
 }
 for(const b of bathWindows)setExtractor(b,config.extractors?.[b.key]===true);
 
@@ -12222,6 +12415,584 @@ document.addEventListener('pointerdown',e=>{
 });
 if(Number.isFinite(config.ev)){$('exposure').value=config.ev;$('exposure').oninput()}
 setRealistic(config.realistic||location.hash.startsWith('#realistic'));
+
+// Keep plan coordinates for picking and collisions. Only the headset's
+// render tree is converted to metres, so eye spacing stays native to WebXR.
+const xrScale=96;
+function makeVRModel(){
+ const world=new THREE.Scene(),flat=new THREE.Group(),rig=new THREE.Group();
+ const camera=new THREE.PerspectiveCamera(80,1,.035,230);
+ rig.add(camera);flat.scale.setScalar(1/xrScale);world.add(flat,rig);
+ world.background=new THREE.Color(0xd4e7eb);
+ const sunlight=new THREE.DirectionalLight(),sky=new THREE.HemisphereLight();
+ sunlight.position.copy(key.position).sub(key.target.position).normalize();
+ world.add(sunlight,sky);
+ const resources=new Set(),buckets=new Map(),copies=[],surfaces=new Map(),pickables=[];
+ const keep=obj=>{resources.add(obj);return obj};
+ const normal=new THREE.Matrix3(),v=new THREE.Vector3();
+ function shade(shader){
+   illumination.call(this,shader);
+   shader.vertexShader=shader.vertexShader.replace('roomCoord=(modelMatrix*vec4(transformed,1.)).xyz;', 'roomCoord=(modelMatrix*vec4(transformed,1.)).xyz*96.;')
+ }
+ // Use the existing four-layer light field without stereo post-processing,
+ // dynamic shadow maps, or camera-dependent planar reflection textures.
+ function surfaceFor(mat){
+   if(surfaces.has(mat))return surfaces.get(mat);
+   let out=mat;
+   if(mat.isMeshStandardMaterial){
+     out=keep(new THREE.MeshLambertMaterial({color:mat.color,map:mat.map,side:mat.side,emissive:mat.emissive,
+       emissiveMap:mat.emissiveMap,emissiveIntensity:mat.emissiveIntensity,vertexColors:mat.vertexColors,
+       transparent:mat.transparent,depthWrite:mat.depthWrite,opacity:mat.opacity,alphaTest:mat.alphaTest}));
+     out.onBeforeCompile=shade
+   }else if(mat.isShaderMaterial&&mat.uniforms.courtPhoto){
+     out=keep(new THREE.ShaderMaterial({uniforms:mat.uniforms,side:mat.side,fragmentShader:mat.fragmentShader,
+       vertexShader:mat.vertexShader.replace('(p.xyz-cameraPosition)/96.','(p.xyz-cameraPosition)')}))
+   }
+   surfaces.set(mat,out);return out
+ }
+ // Retain the mattress's animated surface, sampling its very dense face
+ // grids at a coarser stride. Preserve the last row and column of each face.
+ function indexFor(g){
+   const p=g.parameters;
+   // Keep all corners and the tangent edges of each rounded box.
+   if(g instanceof RoundedBoxGeometry&&!g.index&&p.widthSegments>=5){
+     const n=p.widthSegments,mid=(n-1)/2,grid=[0,mid,mid+1,n],idx=[];
+     for(let f=0;f<6;f++){
+       const vertex=(x,y)=>6*(f*n*n+Math.min(y,n-1)*n+Math.min(x,n-1))+
+         (x===n?(y===n?4:5):(y===n?1:0));
+       for(let i=0;i<3;i++)for(let j=0;j<3;j++){
+         const a=vertex(grid[i],grid[j]),b=vertex(grid[i],grid[j+1]);
+         const c=vertex(grid[i+1],grid[j+1]),d=vertex(grid[i+1],grid[j]);
+         idx.push(a,b,d,b,c,d)
+       }
+     }
+     return idx
+   }
+   if(!g.index)return null;
+   if(g.type==='SphereGeometry'&&p.widthSegments>=16&&p.heightSegments>=10){
+     const w=p.widthSegments,h=p.heightSegments,idx=[];
+     for(let y=0;y<h;y+=2)for(let x=0;x<w;x+=2){
+       const b=y*(w+1)+x,c=Math.min(y+2,h)*(w+1)+x,d=Math.min(2,w-x);
+       idx.push(b+d,b,c+d,b,c,c+d)
+     }
+     return idx
+   }
+   if(g.type!=='BoxGeometry'||g.attributes.position.usage!==THREE.DynamicDrawUsage||!p||g.index.count<2500)return g.index.array;
+   const idx=[],s=[p.widthSegments,p.heightSegments,p.depthSegments];
+   let base=0;
+   for(const [i,j] of [[2,1],[2,1],[0,2],[0,2],[0,1],[0,1]]){
+     const w=s[i],h=s[j],stepX=w<12?1:3,stepY=h<12?1:3;
+     for(let y=0;y<h;y+=stepY)for(let x=0;x<w;x+=stepX){
+       const a=base+y*(w+1)+x,b=base+Math.min(y+stepY,h)*(w+1)+x,d=Math.min(stepX,w-x);
+       idx.push(a,b,a+d,b,b+d,a+d)
+     }
+     base+=(w+1)*(h+1)
+   }
+   return idx
+ }
+ function register(m){
+   const mat=m.material,g=m.geometry,d=m.userData;
+   if(!d.backdrop&&m!==flooring&&!d.contact&&(d.part||d.bathWindow||d.blindIndex!=null||d.kitchenPanel||m.castShadow))pickables.push(m);
+   if(!mat.isMeshStandardMaterial||mat.transparent||mat.emissiveMap||mat.emissive.getHex()||mat.alphaTest||!g.attributes.normal){
+     const clone=new THREE.Mesh(g,surfaceFor(mat));
+     clone.matrixAutoUpdate=false;clone.matrix=m.matrixWorld;clone.renderOrder=m.renderOrder;
+     flat.add(clone);copies.push([m,clone]);return
+   }
+   if(!g.boundingSphere)g.computeBoundingSphere();
+   const zone=d.part?.room||'shell';
+   const id=zone+'/'+(mat.map?.id||0)+'/'+mat.side;
+   if(!buckets.has(id))buckets.set(id,{mat,entries:[],count:0});
+   const bucket=buckets.get(id);
+   bucket.entries.push({m,offset:bucket.count,last:new THREE.Matrix4(),sphere:new THREE.Sphere(),ver:-1,show:null});
+   bucket.count+=g.attributes.position.count
+ }
+ // Include concealed drawers, extra chairs and other things that can
+ // become visible in-session. Do not copy the cutaway or inactive layouts.
+ scene.updateMatrixWorld(true);
+ function collect(node){
+   if(node.isMesh){
+     const d=node.userData;
+     if(node.visible||d.wardrobe||d.display||d.insideShoe||d.part===storagePiece||
+         d.part===lowerBed||d.part===diningTable||d.part?.name==='Dining chairs')register(node)
+   }else if(node.visible)for(const child of node.children)collect(child)
+ }
+ collect(scene);
+ for(const bucket of buckets.values()){
+   const {entries,mat,count}=bucket;
+   const geo=bucket.geo=keep(new THREE.BufferGeometry());
+   const attribute=(name,n)=>{
+     const a=new THREE.BufferAttribute(new Float32Array(count*n),n);
+     geo.setAttribute(name,a);return a
+   };
+   attribute('position',3);attribute('normal',3);
+   const color=attribute('color',3),uv=mat.map?attribute('uv',2):null;
+   const idx=[];
+   for(const e of entries){
+     const {m,offset}=e;
+     e.start=idx.length;
+     const g=m.geometry,source=g.attributes,c=m.material.color;
+     const indices=indexFor(g);
+     if(indices)for(const i of indices)idx.push(i+offset);
+     else for(let i=0;i<source.position.count;i++)idx.push(i+offset);
+     e.end=idx.length;
+     for(let i=0;i<source.position.count;i++){
+       const rgb=source.color;
+       if(rgb&&m.material.vertexColors)color.setXYZ(offset+i,c.r*rgb.getX(i),c.g*rgb.getY(i),c.b*rgb.getZ(i));
+       else color.setXYZ(offset+i,c.r,c.g,c.b);
+       if(uv&&source.uv)uv.setXY(offset+i,source.uv.getX(i),source.uv.getY(i))
+     }
+   }
+   geo.setIndex(idx);bucket.all=geo.index.array.slice();
+   geo.boundingSphere=new THREE.Sphere();
+   const finish=keep(new THREE.MeshLambertMaterial({map:mat.map,vertexColors:true,side:mat.side}));
+   finish.onBeforeCompile=shade;
+   const mesh=bucket.mesh=new THREE.Mesh(geo,finish);
+   flat.add(mesh)
+ }
+ // A full-height wall hides a mesh only if its entire bounding sphere is
+ // behind both wall edges for both eyes. Leave 14 units for IPD and movement
+ // between visibility updates. Window walls and door openings stay clear.
+ const partitions=walls.slice(0,28).filter(([, ,w,d])=>Math.max(w,d)>65).map(([x,z,w,d])=>
+   w>d?{axis:'z',side:'x',at:z+d/2,lo:x,hi:x+w}:{axis:'x',side:'z',at:x+w/2,lo:z,hi:z+d});
+ let lastX=-Infinity,lastZ=-Infinity;
+ function occluded({center,radius}){
+   if(radius>185||center.y-radius>250)return false;
+   for(const p of partitions){
+     const d=p.at-(p.axis==='x'?lastX:lastZ),u=Math.abs(d);
+     if(u<=14)continue;
+     const v=(center[p.axis]-p.at)*Math.sign(d);
+     if(v<=radius)continue;
+     const a=p.side==='x'?lastX:lastZ,b=center[p.side];
+     const margin=(edge,sign)=>sign*(u*(b-edge)+v*(a-edge))>
+       radius*Math.hypot(u,a-edge)+14*Math.hypot(v,b-edge);
+     if(margin(p.lo,1)&&margin(p.hi,-1))return true
+   }
+   return false
+ }
+ function sync(){
+   const moved=Math.hypot(posX-lastX,posZ-lastZ)>8;
+   if(moved){lastX=posX;lastZ=posZ}
+   sky.color.copy(ambient.color);sky.groundColor.copy(ambient.groundColor);
+   sky.intensity=night?.67:1.86;sunlight.color.copy(key.color);sunlight.intensity=night?.25:1.3;
+   scene.updateMatrixWorld();
+   for(const [m,clone] of copies){
+     clone.visible=m.visible&&m.parent.visible;
+     if(clone.material!==m.material&&m.material.isMeshStandardMaterial){
+       clone.material.emissiveIntensity=m.material.emissiveIntensity;
+       clone.material.emissive.copy(m.material.emissive);
+       clone.material.color.copy(m.material.color);clone.material.opacity=m.material.opacity
+     }
+   }
+   // Group draws by room and texture. Only changed geometry is rewritten.
+   for(const {geo,entries,mesh,all} of buckets.values()){
+     let dirty=false,redraw=false;
+     const {position,normal:n,uv,color}=geo.attributes;
+     for(const e of entries){
+       const {m,offset}=e,src=m.geometry.attributes,p=src.position;
+       const visible=m.visible&&m.parent.visible;
+       const changed=e.ver!==p.version||!e.last.equals(m.matrixWorld);
+       if(!moved&&!changed&&visible===e.visible)continue;
+       if(changed)e.sphere.copy(m.geometry.boundingSphere).applyMatrix4(m.matrixWorld);
+       const show=visible&&!occluded(e.sphere);
+       if(show!==e.show)redraw=true;
+       e.visible=visible;e.show=show;
+       if(!changed)continue;
+       e.ver=p.version;e.last.copy(m.matrixWorld);dirty=true;
+       normal.getNormalMatrix(e.last);
+       for(let i=0;i<p.count;i++){
+         v.fromBufferAttribute(p,i).applyMatrix4(e.last);position.setXYZ(offset+i,v.x,v.y,v.z);
+         v.fromBufferAttribute(src.normal,i).applyNormalMatrix(normal);n.setXYZ(offset+i,v.x,v.y,v.z);
+         if(src.color?.version&&m.material.vertexColors){
+           const c=m.material.color,rgb=src.color;
+           color.setXYZ(offset+i,c.r*rgb.getX(i),c.g*rgb.getY(i),c.b*rgb.getZ(i));color.needsUpdate=true
+         }
+         if(uv&&src.uv&&src.uv.version)uv.setXY(offset+i,src.uv.getX(i),src.uv.getY(i))
+       }
+       if(uv&&src.uv?.version)uv.needsUpdate=true
+     }
+     if(dirty)position.needsUpdate=n.needsUpdate=true;
+     if(dirty||redraw){
+       geo.boundingSphere.makeEmpty();
+       let count=0;
+       for(const e of entries)if(e.show){
+         geo.boundingSphere.union(e.sphere);
+         if(redraw)geo.index.array.set(all.subarray(e.start,e.end),count);
+         count+=e.end-e.start
+       }
+       if(redraw){geo.index.needsUpdate=true;geo.setDrawRange(0,count)}
+       mesh.visible=count>0
+     }
+   }
+ }
+ sync();
+ return {world,camera,rig,flat,keep,sync,pickables,dispose(){for(const obj of resources)obj.dispose()}}
+}
+
+const vrRooms=['Entry','Living room','Dining area','Kitchen','Study','Bedroom 2','Main bedroom','Common bath','Main bath','Hallway','Shelter'];
+function vrAction(m){
+ const d=m.userData,o=d.part;
+ if(d.blindIndex!=null)return [blinds[d.blindIndex].goal>=.5?'Raise blind':'Lower blind',()=>toggleBlind(d.blindIndex)];
+ if(d.bathWindow)return ['Switch fan',()=>toggleExtractor(d.bathWindow)];
+ if(d.kitchenPanel)return [panesOpen?'Close panels':'Open panels',()=>$('kitchenSlide').click()];
+ if(d.shoeLeaf||d.insideShoe)return [shoeOpen?'Close cabinet':'Open cabinet',()=>setShoes(!shoeOpen)];
+ if(d.wardrobe||o===masterWardrobe)return [wardrobeMode==='open'?'Close wardrobe':'Open wardrobe',()=>{
+   wardrobeView(wardrobeMode==='open'?'closed':'open');returnView.wardrobeMode=wardrobeMode
+ }];
+ if(!o)return null;
+ if(o===storagePiece)return ['Slide wardrobe',()=>slideStorage(storageSide==='closed'?'left':storageSide==='left'?'right':'closed')];
+ if(o===masterBed){
+   if(d.bedPull||bedState.storage)return [bedState.storage?'Close storage':'Open storage',()=>moveMasterBed(bedState.back,bedState.legs,!bedState.storage)];
+   const next=bedState.back>60?'relax':bedState.back>0?'flat':'read';
+   return [next==='flat'?'Lower bed':next==='read'?'Reading position':'Relax position',()=>moveMasterBed(...bedPresets[next],false)]
+ }
+ if(bedroomMode==='guest'&&(o===bedSubject()||o===lowerBed))return [bedOpen?'Tuck away bed':'Pull out bed',()=>setBedOpen(!bedOpen)];
+ const key=hostPart(o);
+ if(key){
+   const h=hosting[key];
+   return [h.actions[+h.on],()=>setHosting(key,!h.on)]
+ }
+ if(o.name==='Frame TV')return [frameMode==='tv'?'Show art':'Watch TV',()=>frameArt(frameMode==='tv'?'art':'tv')];
+ return null
+}
+// Canvas textures replace DOM controls only while the immersive display is active.
+function makeVRControls(vr){
+ const {world,keep,rig}=vr;
+ const V=THREE.Vector3,ray=new THREE.Raycaster(),origin=new V(),dir=new V(),orientation=new THREE.Quaternion();
+ const plane=(w,h,opts,order)=>{
+   const m=new THREE.Mesh(keep(new THREE.PlaneGeometry(w,h)),keep(new THREE.MeshBasicMaterial({transparent:true,depthTest:false,depthWrite:false,...opts})));
+   m.renderOrder=order;world.add(m);return m
+ };
+ function texture(w,h){
+   const c=document.createElement('canvas');c.width=w;c.height=h;
+   const t=keep(new THREE.CanvasTexture(c));t.colorSpace=THREE.SRGBColorSpace;
+   return t
+ }
+ const panel=texture(1152,928),board=plane(1.26,1.015,{map:panel},50);
+ board.visible=false;
+ const buttons=[];
+ function drawMenu(highlight){
+   const c=panel.image.getContext('2d');
+   function rect(x,y,w,h,r,color){
+     c.fillStyle=color;c.beginPath();c.roundRect(x,y,w,h,r);c.fill()
+   }
+   function label(s,x,y,size,color){
+     c.font='850 '+size+'px Nunito, sans-serif';c.fillStyle=color;c.textAlign='center';c.textBaseline='middle';c.fillText(s,x,y)
+   }
+   function button(x,y,w,h,name,action,theme=0){
+     const hover=buttons.length===highlight;
+     const bg=hover?'#fac480':['#f3e9d9','#dceede','#397459','#f7dcd1'][theme];
+     rect(x,y,w,h,21,bg);label(name,x+w/2,y+h/2+2,35,theme===2&&!hover?'#ffffff':'#48372e');
+     buttons.push({x,y,w,h,action})
+   }
+   c.clearRect(0,0,1152,928);rect(0,0,1152,928,56,'#fffaf0');
+   label('Verandah @ Kallang',576,69,56,'#3d614f');
+   label('Choose a room',576,135,35,'#846954');
+   buttons.length=0;
+   vrRooms.forEach((room,i)=>button(46+i%3*358,182+Math.floor(i/3)*109,344,95,room,()=>{vr.jump(room);board.visible=false},here===room?1:0));
+   button(762,509,344,95,'Recenter',()=>{vr.align=true;board.visible=false},1);
+   button(46,641,523,89,night?'Switch to day':'Switch to evening',()=>{toggleSky();drawMenu(-1)},1);
+   button(583,641,523,89,blinds.some(b=>b.goal>.5)?'Raise all blinds':'Lower all blinds',()=>{
+     setAllBlinds(blinds.some(b=>b.goal>.5)?0:1);drawMenu(-1)
+   },1);
+   button(46,759,523,95,'Resume',()=>board.visible=false,2);
+   button(583,759,523,95,'Exit VR',()=>vr.session.end(),3);
+   label('B or Y  ·  Menu      /      Trigger  ·  Select',576,890,28,'#815f4e');
+   panel.needsUpdate=true
+ }
+ function toggle(){
+   board.visible=!board.visible;
+   if(!board.visible)return;
+   board.position.set(posX/xrScale+Math.sin(yaw)*1.38,vr.head.y-.12,posZ/xrScale-Math.cos(yaw)*1.38);
+   board.rotation.set(0,-yaw,0);board.updateMatrixWorld();
+   drawMenu(-1)
+ }
+ function pointer(){
+   const group=new THREE.Group();world.add(group);
+   const mat=keep(new THREE.MeshBasicMaterial({color:0xf8ffed,transparent:true,depthWrite:false,opacity:.68}));
+   const beam=new THREE.Mesh(keep(new THREE.CylinderGeometry(.00165,.001,1,6).rotateX(Math.PI/2)),mat);
+   const dot=new THREE.Mesh(keep(new THREE.SphereGeometry(.009,12,8)),keep(new THREE.MeshBasicMaterial({color:0xffc787,transparent:true,depthTest:false,depthWrite:false})));
+   const pad=new THREE.Mesh(keep(new THREE.RingGeometry(.108,.132,36)),keep(new THREE.MeshBasicMaterial({color:0x71ffc2,side:THREE.DoubleSide,transparent:true,opacity:.94,depthWrite:false})));
+   const text=texture(512,104),tag=plane(.32,.065,{map:text},55);
+   group.add(beam,dot);dot.renderOrder=54;world.add(pad);pad.rotation.x=-Math.PI/2;
+   const p={group,beam,dot,pad,tag,text,title:''};
+   return p
+ }
+ const cursors=[pointer(),pointer()];
+ function caption(p,title,distance){
+   p.tag.visible=!!title;
+   if(!title)return;
+   if(p.title!==title){
+     const c=p.text.image.getContext('2d');
+     c.clearRect(0,0,512,104);c.beginPath();c.roundRect(0,0,512,104,48);
+     c.fillStyle='#214a3ef5';c.fill();c.textAlign='center';c.textBaseline='middle';
+     c.font='900 46px Nunito, sans-serif';c.fillStyle='#fffdf5';c.fillText(title,256,55,460);
+     p.text.needsUpdate=true;p.title=title
+   }
+   const d=Math.min(1.32,distance);
+   p.tag.position.copy(origin).multiplyScalar(1/xrScale).addScaledVector(dir,d);
+   p.tag.position.y+=.065;
+   p.tag.lookAt(posX/xrScale,vr.head.y,posZ/xrScale);p.tag.scale.setScalar(Math.max(.62,d))
+ }
+ function aim(){
+   if(board.visible){
+     ray.set(origin.clone().multiplyScalar(1/xrScale),dir);ray.far=5;
+     const hit=ray.intersectObject(board,false)[0];
+     if(!hit)return {distance:.4};
+     const x=hit.uv.x*1152,y=(1-hit.uv.y)*928;
+     const idx=buttons.findIndex(b=>x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h);
+     return {distance:hit.distance,idx,action:buttons[idx]?.action}
+   }
+   ray.set(origin,dir);ray.far=650;
+   const floor=dir.y<-.001?-origin.y/dir.y:Infinity;
+   ray.far=Math.min(ray.far,floor+1);
+   const hits=ray.intersectObjects(vr.pickables,false);
+   for(const h of hits){
+     const m=h.object;
+     if(!m.visible||!m.parent.visible||m.material.opacity<.01)continue;
+     const option=vrAction(m);
+     if(option&&h.distance<480)return {distance:h.distance/xrScale,title:option[0],action:option[1]};
+     if(m.userData.part?.name==='Shower'&&m.material.transparent)continue;
+     if(h.point.y>4)return {distance:Math.min(1,h.distance/xrScale)}
+   }
+   if(floor>0&&floor<640){
+     const x=origin.x+floor*dir.x,z=origin.z+floor*dir.z;
+     if(free(x,z,14))return {distance:floor/xrScale,floor:[x,z],action:()=>{posX=x;posZ=z}}
+   }
+   return {distance:.52}
+ }
+ let hovered=-1,buttonHeld=false;
+ function update(frame,space,inputs){
+   let highlight=-1,held=false,used=0,title='';
+   for(const p of cursors)p.group.visible=p.pad.visible=p.tag.visible=false;
+   for(const input of inputs){
+     const gamepad=input.gamepad;
+     if(gamepad?.buttons[5]?.pressed)held=true;
+     if(!input.targetRaySpace||used===2)continue;
+     const pose=frame.getPose(input.targetRaySpace,space);
+     if(!pose)continue;
+     const p=cursors[used++],tr=pose.transform;
+     origin.copy(tr.position).applyQuaternion(rig.quaternion).add(rig.position);
+     orientation.copy(tr.orientation).premultiply(rig.quaternion);
+     dir.set(0,0,-1).applyQuaternion(orientation);
+     p.group.visible=true;p.group.position.copy(origin);p.group.quaternion.copy(orientation);
+     origin.multiplyScalar(xrScale);
+     const hit=aim(),distance=Math.max(.02,hit.distance-.008);
+     if(hit.idx>=0)highlight=hit.idx;
+     p.beam.scale.z=distance;p.beam.position.z=-distance/2;
+     p.beam.material.color.set(hit.action?0x95f8c8:0xfffbec);
+     p.dot.visible=!!hit.action;p.dot.position.z=-distance;
+     if(hit.floor){
+       p.pad.visible=true;p.pad.position.set(hit.floor[0]/xrScale,.011,hit.floor[1]/xrScale)
+     }
+     if(hit.title&&hit.title!==title){caption(p,hit.title,distance);title=hit.title}
+     if(vr.pressed===input)hit.action?.()
+   }
+   vr.pressed=null;
+   if(held&&!buttonHeld||vr.menuRequested){toggle();vr.menuRequested=false}
+   buttonHeld=held;
+   if(board.visible&&hovered!==highlight)drawMenu(highlight);
+   hovered=highlight
+ }
+ return {update,board,toggle}
+}
+
+// Quest Browser starts immersive VR only from a user gesture on a secure origin.
+const vrButton=$('vrButton'),vrLaunch=$('vrLaunch'),vrStart=$('vrStart'),enterVR=$('enterVR');
+const questLink='https://hdb.johnathanwwh.com/#vr',copyVR=$('copyVR');
+let vr=null;
+const vrPlaces={
+ 'Living room':[334,585,180,422],'Dining area':[400,518,466,688],
+ 'Kitchen':[721,919,542,1007],'Main bedroom':[1004,591,1113,290],
+ 'Common bath':[784,667,845,811],'Main bath':[995,656,1032,812]
+};
+function vrPlace(name){
+ if(name==='current')return [posX,posZ,posX+Math.sin(yaw),posZ-Math.cos(yaw)];
+ return vrPlaces[name]||stops[name]||stops.Entry
+}
+function vrLanding(name){
+ const [x,z,tx,tz]=vrPlace(name);
+ // Reference photos can be taken above the bed or in the doorway. Start
+ // with feet on clear floor even if the bed or dining table is extended.
+ let dest=free(x,z,14)?[x,z]:null;
+ for(let r=6;!dest&&r<210;r+=6)for(let i=0;i<20;i++){
+   const u=x+r*Math.cos(i*Math.PI/10),v=z+r*Math.sin(i*Math.PI/10);
+   if(locate(u,v)===locate(x,z)&&free(u,v,14)){dest=[u,v];break}
+ }
+ [posX,posZ]=dest||stops.Entry;
+ yaw=Math.atan2(tx-x,z-tz);pitch=0;vr.align=true;here=locate(posX,posZ);
+}
+function vrStep(dx,dz){
+ const steps=Math.max(1,Math.ceil(Math.hypot(dx,dz)/3.5));
+ for(let i=0;i<steps;i++){
+   if(free(posX+dx/steps,posZ,12,true))posX+=dx/steps;
+   if(free(posX,posZ+dz/steps,12,true))posZ+=dz/steps
+ }
+}
+function trackVR(v,pose,inputs,dt){
+ const p=pose.transform.position,q=pose.transform.orientation;
+ v.forward.set(0,0,-1).applyQuaternion(v.headQ.copy(q));
+ const heading=Math.atan2(v.forward.x,-v.forward.z);
+ if(v.align){v.turn=yaw-heading;v.align=false;v.head.copy(p)}
+ const c=Math.cos(v.turn),s=Math.sin(v.turn),dx=p.x-v.head.x,dz=p.z-v.head.z;
+ if(dx*dx+dz*dz<.64)vrStep((dx*c-dz*s)*xrScale,(dx*s+dz*c)*xrScale);
+ v.head.copy(p);
+ let turn=0,x=0,z=0;
+ for(const i of inputs){
+   const axes=i.gamepad?.axes;
+   if(!axes||axes.length<2)continue;
+   const index=axes.length>=4?2:0;
+   if(i.handedness==='right')turn=axes[index];
+   if(i.handedness==='left'){x=axes[index];z=axes[index+1]}
+ }
+ if(Math.abs(turn)<.3)v.snapped=false;
+ if(!v.controls.board.visible&&Math.abs(turn)>.7&&!v.snapped){
+   v.turn+=Math.sign(turn)*Math.PI/6;v.snapped=true
+ }
+ yaw=v.turn+heading;
+ const mag=Math.hypot(x,z);
+ if(!v.controls.board.visible&&mag>.19){
+   const speed=xrScale*1.25*dt*Math.min(1,(mag-.19)/.81)/mag;
+   vrStep(speed*(x*Math.cos(yaw)-z*Math.sin(yaw)),speed*(x*Math.sin(yaw)+z*Math.cos(yaw)))
+ }
+}
+function anchorVR(v){
+ // Rotate around the tracked head, not the centre of the guardian space.
+ const a=v.turn;
+ v.rig.rotation.y=-a;
+ v.rig.position.set(posX/xrScale-v.head.x*Math.cos(a)+v.head.z*Math.sin(a),0,
+   posZ/xrScale-v.head.x*Math.sin(a)-v.head.z*Math.cos(a));
+ v.rig.updateMatrixWorld()
+}
+function vrFrame(t,frame){
+ const v=vr;
+ if(!v||!frame||frame.session!==v.session||v.ending)return;
+ try{
+   const space=renderer.xr.getReferenceSpace(),pose=frame.getViewerPose(space);
+   if(!pose||v.session.visibilityState==='hidden'){v.last=0;return}
+   const dt=v.last?THREE.MathUtils.clamp((t-v.last)*.001,0,.06):0;v.last=t;
+   const inputs=v.session.visibilityState==='visible-blurred'?[]:v.session.inputSources;
+   trackVR(v,pose,inputs,dt);
+   here=locate(posX,posZ);
+   animateHosting(t);updateExtractors(t);animateMasterBed(t);updateBlinds(t);
+   updateSecondRoom(t);updateShoeMotion(t);rebuildField();clearDiningSpace();updateDoors(dt);
+   const x=posX,z=posZ;
+   anchorVR(v);v.sync();v.controls.update(frame,space,inputs);
+   if(v!==vr||v.ending)return;
+   if(v.align)trackVR(v,pose,[],0);
+   if(x!==posX||z!==posZ){updateDoors(0);v.sync()}
+   anchorVR(v);
+   renderer.render(v.world,v.camera)
+ }catch(error){
+   console.error('VR frame failed',error);v.message='VR stopped. Please restart the browser and try again.';
+   v.ending=true;v.session.end().catch(()=>finishVR(v))
+ }
+}
+function finishVR(v){
+ if(vr!==v)return;
+ v.ending=true;
+ renderer.setAnimationLoop(null);
+ renderer.xr.enabled=false;
+ renderer.shadowMap.enabled=v.shadows;renderer.shadowMap.needsUpdate=true;
+ v.dispose?.();vr=null;inVR=false;
+ lastTick=0;needsFrame=false;clearKeys();
+ if(!v.wasWalking&&walking)exitWalk();
+ else if(walking){
+   const tilt=v.forward?.y||0;
+   eyeY=THREE.MathUtils.clamp(v.head.y*xrScale,80,194);
+   pitch=Math.asin(THREE.MathUtils.clamp(tilt,-.94,.94));here='';detailView='';
+   if(v.wasLighting)setLighting(true);
+ }
+ if(v.message){vrLaunch.showModal();$('vrStatus').textContent=v.message}
+ enterVR.disabled=false;enterVR.textContent='Enter VR';resize();request()
+}
+async function startVR(){
+ if(vr||enterVR.disabled||!navigator.xr)return;
+ enterVR.disabled=true;enterVR.textContent='Starting…';$('vrStatus').textContent='';
+ let session;
+ try{
+   // Call requestSession directly from this click before awaiting anything else.
+   session=await navigator.xr.requestSession('immersive-vr',{requiredFeatures:['local-floor']});
+   const v=vr={session,wasWalking:walking,wasLighting:lighting,shadows:renderer.shadowMap.enabled,
+     head:new THREE.Vector3(),headQ:new THREE.Quaternion(),forward:new THREE.Vector3(),turn:0,jump:vrLanding};
+   inVR=true;vrLaunch.close();clearKeys();
+   if(bedPanelOpen)setBedPanel(false);
+   setBlindTray(false);$('cameraTray').hidden=true;
+   if(!walking)enterWalk();
+   if(lighting)setLighting(false);
+   studioMode(false);photo.mirrors?.reset();courtPhoto.value=0;
+   vrLanding(vrStart.value);
+   updateBlinds(now());updateShoeMotion(now());updateDoors(0);rebuildField();
+   Object.assign(v,makeVRModel());v.controls=makeVRControls(v);
+   renderer.shadowMap.enabled=false;
+   renderer.xr.enabled=true;
+   renderer.xr.setReferenceSpaceType('local-floor');
+   renderer.xr.setFramebufferScaleFactor(.83);renderer.xr.setFoveation(.65);
+   session.addEventListener('select',e=>{v.pressed=e.inputSource});
+   session.addEventListener('squeezestart',()=>{v.menuRequested=true});
+   renderer.setAnimationLoop(vrFrame);
+   await renderer.xr.setSession(session);
+   if(v!==vr)return;
+   renderer.xr.getReferenceSpace()?.addEventListener?.('reset',()=>{v.align=true});
+ }catch(error){
+   const message=error.name==='NotAllowedError'||error.name==='SecurityError'?
+     'VR permission was declined. Allow immersive VR in your browser to try again.':
+     'Could not start VR. Open this page directly in Meta Quest Browser and try again.';
+   if(session&&vr?.session===session){
+     const v=vr;v.message=message;
+     try{await session.end()}catch{}
+     finishVR(v)
+   }
+   $('vrStatus').textContent=message;enterVR.disabled=false;enterVR.textContent='Try again'
+ }
+}
+renderer.xr.addEventListener('sessionend',()=>{if(vr)finishVR(vr)});
+async function openVR(){
+ if(vr||vrLaunch.open)return;
+ clearKeys();setBlindTray(false);
+ vrStart.replaceChildren();
+ if(walking)vrStart.add(new Option('Current position','current'));
+ for(const room of vrRooms)vrStart.add(new Option(room,room));
+ vrStart.value=walking?'current':focus==='Bedroom'?'Bedroom 2':focus||'Entry';
+ const status=$('vrStatus'),secure=$('vrSecure');
+ enterVR.disabled=true;enterVR.textContent='Enter VR';secure.hidden=true;
+ enterVR.hidden=copyVR.hidden=true;
+ copyVR.querySelector('span').textContent='Copy Quest link';
+ vrLaunch.showModal();
+ if(!window.isSecureContext){
+   status.textContent='VR needs HTTPS. Open the secure page in your headset.';
+   secure.href=questLink;secure.hidden=false;return
+ }
+ status.textContent='Checking for a headset…';
+ let supported=false;
+ try{supported=await navigator.xr?.isSessionSupported('immersive-vr')}catch{}
+ if(!vrLaunch.open)return;
+ enterVR.hidden=enterVR.disabled=!supported;
+ copyVR.hidden=supported||!navigator.clipboard?.writeText;
+ status.textContent=supported?'':'Open '+questLink+' in Meta Quest Browser on your headset.';
+}
+copyVR.onclick=async()=>{
+ try{
+   await navigator.clipboard.writeText(questLink);
+   copyVR.querySelector('span').textContent='Link copied'
+ }catch{
+   const range=document.createRange();
+   const selection=window.getSelection();
+   $('vrStatus').textContent=questLink;
+   range.selectNodeContents($('vrStatus'));
+   selection.removeAllRanges();selection.addRange(range);
+   copyVR.querySelector('span').textContent='Copy the selected link'
+ }
+};
+enterVR.onclick=startVR;
+vrButton.onclick=openVR;
+$('closeVR').onclick=()=>vrLaunch.close();
+vrLaunch.onclick=e=>{if(e.target===vrLaunch){
+ const r=vrLaunch.getBoundingClientRect();
+ if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)vrLaunch.close()
+}};
+function vrRoute(){if(location.hash==='#vr')openVR()}
+window.addEventListener('hashchange',vrRoute);
+vrRoute()
 
 </script>
 </body>
