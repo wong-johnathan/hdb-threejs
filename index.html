@@ -4831,7 +4831,7 @@ door(963,644,83,.14,'#efe4d0',85,true);
 function kitchenGlazing(makeBox,fullHeight){
  const black='#231f1e',gasket='#504945',cap=fullHeight?204:111;
  const glass=new THREE.MeshStandardMaterial({color:'#aed6da',transparent:true,opacity:fullHeight?.115:.27,roughness:.21,depthWrite:false});
- const fixed=[],middle=[],short=[];
+ const fixed=[],fridgeSide=[],middle=[],short=[];
  function add(list,x,y,z,w,h,d,mat=black,r=.4){
   const m=makeBox(x,y,z,w,h,d,mat,r);
   m.userData.kitchenPanel=true;m.castShadow=false;
@@ -4856,10 +4856,10 @@ function kitchenGlazing(makeBox,fullHeight){
    add(parts,x2-4,handleY,z+face*6,2.7,26,2.5,black,.9)
   }
  }
- panel(fixed,432,528,1.6,813.2,false);
+ panel(fridgeSide,432,528,1.6,813.2,false);
  panel(middle,525,625,1.6,807,true);
  panel(short,622,680,82,800.8,true);
- return {middle,short}
+ return {fridgeSide,middle,short}
 }
 kitchenGlazing(box,false);
 
@@ -8096,16 +8096,17 @@ $('kitchenSlide').onclick=()=>{
  request()
 };
 function updateKitchen(dt){
- // The middle panel clears the walkway automatically. The control also
- // slides the short pass-through panel over to the tall cabinet.
+ // Approach from either side opens the whole partition. The button holds it open.
  const away=Math.abs(posZ-807),across=Math.abs(posX-578);
  const auto=1-THREE.MathUtils.smoothstep(Math.max(away,across*.73),43,104);
  const target=panesOpen?1:0;
  slideProgress=reduced?target:slideProgress+THREE.MathUtils.clamp(target-slideProgress,-dt*1.8,dt*1.8);
  if(slideProgress!==target)request();
- const open=THREE.MathUtils.smoothstep(slideProgress,0,1);
- for(const [m,x] of kitchenPanes.middle)m.position.x=x-93*Math.max(open,auto);
- for(const [m,x] of kitchenPanes.short)m.position.x=x-150*open;
+ const open=Math.max(auto,THREE.MathUtils.smoothstep(slideProgress,0,1));
+ // The rear leaf retracts into the fridge-side return, leaving room for the middle pull.
+ for(const [m,x] of kitchenPanes.fridgeSide)m.position.x=x-32*open;
+ for(const [m,x] of kitchenPanes.middle)m.position.x=x-93*open;
+ for(const [m,x] of kitchenPanes.short)m.position.x=x-186*open;
  const facing=(556-posX)*Math.sin(yaw)-(807-posZ)*Math.cos(yaw);
  $('kitchenSlide').hidden=!(posX>360&&posX<845&&posZ>483&&posZ<978&&facing>52&&away>48)
 }
