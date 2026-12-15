@@ -1227,7 +1227,7 @@ body:not(.walking) #bathGuide,.walking #bathGuide:not([hidden])~#gallery{display
     <summary>Pipework &amp; site checks</summary>
     <p>Run four separate insulated pipe pairs in accessible high-level trunking along the passage. Leave the cove lights, TV wall and curved entry clear.</p>
     <p>Each drain needs its own downhill run to an internal floor trap. Rings mark rooms only. Confirm the ledge and approved sleeve on site before routing the last section.</p>
-    <p>Check beam clearance and service access at A or E. Ask the installer to assess all four rooms together, including the study PC and printer. Keep clear of structural concrete and the shelter. Test all drains before closing the covers.</p>
+    <p>Check clearance above the settee niche at A or above the study entrance at E. Allow space for servicing. Ask the installer to assess all four rooms together, including the study PC and printer. Keep clear of structural concrete and the shelter. Test all drains before closing the covers.</p>
    </details>
   </div>
   <div id="airCook" hidden>
@@ -6777,7 +6777,10 @@ const nicheOpenings=[
   [439,81,477,103],[481,56,520,103],[564,83,643,103],
   [439,56,477,77],[524,56,643,79]
 ];
-const nicheY=y=>89+(y-56)*1.37;
+// Keep the low shelf clear of the raised seat lid. The top opening stops
+// below the living-room aircon, leaving the concealed light above it.
+const nicheScale=1.16;
+const nicheY=y=>89+(y-56)*nicheScale;
 // Keep the window edge and the 256-unit span fixed. The stepped ends
 // project another 7 units beyond the 70 cm central work surface.
 const studyDeskDepth=70*96/100,studyDeskFront=198.5+studyDeskDepth;
@@ -7110,7 +7113,7 @@ let placeSettee,mainTV,mainTVMount,mainTVFrame,mainTVScreen,mainTVVideo,mainTVLE
     const y=full?nicheY:(v=>v);
     const face=new THREE.Shape();
     face.moveTo(399.5,0);face.lineTo(682.7,0);
-    face.lineTo(682.7,full?249.6:158);face.lineTo(399.5,full?249.6:158);
+    face.lineTo(682.7,full?249.6:188);face.lineTo(399.5,full?249.6:188);
     face.closePath();
     for(const [l,b,r,t] of nicheOpenings)face.holes.push(recess([l,y(b),r,y(t)]));
     const g=new THREE.ExtrudeGeometry(face,{depth:23.7,bevelSize:.46,bevelThickness:.46,bevelSegments:3,curveSegments:6});
@@ -9536,7 +9539,7 @@ function fitBedroom() {
   // Openings and their contents rise together above the settee.
   for(const m of parts('Settee niche')){
     if(m.userData.walkFace)walkMove(m,{geo:m.userData.walkFace});
-    else walkMove(m,{y:nicheY(m.position.y),sy:1.37});
+    else walkMove(m,{y:nicheY(m.position.y),sy:nicheScale});
   }
   for(const [l,b,r,t] of nicheOpenings)
     pool((l+r)/2,nicheY(t-1),404.75,r-l-2,Math.min(42,nicheY(t)-nicheY(b)-2));
@@ -11867,9 +11870,9 @@ $('tvTitle').textContent='Earth from orbit · NASA';
 setTVSize(config.bedTV?.size);setTVPower(config.bedTV?.on===true);
 
 // Origins are on the finished wall, at case centre. Local +Z points into
-// the room. A and C use opposite faces of the actual Bedroom 2 lintel.
+// the room. A sits flush with the plaster over the centre of the settee niche.
 const acMounts={
- A:[747,226,522,0,86,98],
+ A:[541,217,423.2,0,86,170],
  B:[678,229,335,-Math.PI/2,77,185],
  C:[747,226,512,Math.PI,77,98],
  D:[971,226,446,Math.PI/2,77,92],
@@ -11954,14 +11957,13 @@ function updateAirUnits(t){
  for(const u of acCases){
    const {key,group}=u;
    const location=key==='A'&&airState.fallback?'E':key;
-   // The hall lintel lies beyond the isolated living and dining floors.
-   const shown=full||!focus||(key==='A'?location==='E'&&focus==='Living room':u.rooms.includes(focus));
+   const shown=full||!focus||(location==='E'?focus==='Living room':u.rooms.includes(focus));
    if(u.location!==location||u.full!==full||group.visible!==shown){
      const [x,y,z,rotation,w,low]=acMounts[location];
      group.position.set(x,full?y:low,z);group.rotation.y=rotation;
      group.scale.set(w/acMounts[key][4],key==='A'?27/26:1,1);
      group.visible=shown;
-     for(const m of u.vanes)m.rotation.y=({A:-.92,E:1.0,B:0,C:.2,D:0})[location];
+     for(const m of u.vanes)m.rotation.y=({A:-.78,E:1.0,B:0,C:.2,D:0})[location];
      u.location=location;u.full=full;
      renderer.shadowMap.needsUpdate=true
    }
@@ -11981,7 +11983,7 @@ function updateAirUnits(t){
  const [a,b,c,d]=acCases;
  a.header.visible=!full&&a.group.visible&&airState.fallback;
  b.header.visible=!full&&b.group.visible;
- c.header.visible=!full&&(c.group.visible||a.group.visible&&!airState.fallback);
+ c.header.visible=!full&&c.group.visible;
  d.header.visible=!full&&d.group.visible;
  for(const m of a.study)m.visible=a.header.visible;
  return moving
@@ -12161,7 +12163,7 @@ function updateKitchenAir(t){
 // removable boxing, with separate insulated pairs inside. No assumed core holes.
 const pipePaths={
  study:[[673,374],[673,528]],hall:[[673,528],[851,528],[851,623],[978,623],[978,485]],
- C:[[770,501],[770,528]],A:[[712,535],[712,528]],B:[[664,374],[673,374]],D:[[991,485],[978,485]],
+ C:[[770,501],[770,528]],A:[[acMounts.A[0],381],[673,381]],B:[[664,374],[673,374]],D:[[991,485],[978,485]],
  E:[[391,346],[415,346],[415,381],[673,381]]
 };
 const pipeBoxes=[];
@@ -12169,9 +12171,9 @@ function setupAirPipes(){
  const finish=material('#f6f2e9'),joint=material('#e6ded1');
  for(const [id,path] of Object.entries(pipePaths)){
    const g=new THREE.Group();g.name='Service cover · '+id;scene.add(g);
-   function add(x,z,w,d,h,m){
+   function add(x,z,w,d,h,m,y=0){
      const mesh=new THREE.Mesh(new RoundedBoxGeometry(w,h,d,1,.55),m);
-     mesh.position.set(x,0,z);mesh.castShadow=mesh.receiveShadow=true;
+     mesh.position.set(x,y,z);mesh.castShadow=mesh.receiveShadow=true;
      g.add(mesh)
    }
    const w=id==='hall'?11.6:8.7,h=id==='hall'?9.2:7.6;
@@ -12181,6 +12183,20 @@ function setupAirPipes(){
      if(i<path.length-1)add(a,b,w+1.6,w+1.6,h+.95,joint);
      for(let j=104;j<length-24;j+=104)
        add(x+(a-x)*j/length,z+(b-z)*j/length,a===x?w+.65:2,a===x?2:w+.65,h+.65,finish)
+   }
+   // The branch turns down on the study side, then enters the back of A
+   // below the cove. In the cutaway the passage cover is below the niche.
+   if(id==='A'){
+     const [x,y,z,,,low]=acMounts.A,back=path[0][1];
+     for(const full of [true,false]){
+       const offset=full?y-244.4:low-108;
+       const start=g.children.length;
+       add(x,back,w,w,Math.abs(offset),finish,offset/2);
+       add(x,back,w+1.6,w+1.6,h+.95,joint,offset);
+       add(x,(z+back)/2,w,z-back+.5,h,finish,offset);
+       for(const m of g.children.slice(start))m.userData.fullCover=full
+     }
+     add(x,back,w+1.6,w+1.6,h+.95,joint)
    }
    pipeBoxes.push({id,g})
  }
@@ -12212,7 +12228,9 @@ function updateAirPipes(){
      (full||review&&airLayers.pipe)&&(id!=='E'||airState.fallback)&&(id!=='A'||!airState.fallback);
    const y=id==='outside'?0:full?244.4:108;
    if(g.visible!==visible||g.position.y!==y){
-     g.visible=visible;g.position.y=y;renderer.shadowMap.needsUpdate=true
+     g.visible=visible;g.position.y=y;
+     if(id==='A')for(const m of g.children)if(m.userData.fullCover!==undefined)m.visible=m.userData.fullCover===full;
+     renderer.shadowMap.needsUpdate=true
    }
  }
 }
@@ -12281,11 +12299,16 @@ function projectAirDrawing(){
  let art='';
  if(!kitchen){
    const alt=airState.fallback;
+   const [ax,,az,,,ay]=acMounts.A,aboveSettee=[ax,az+10,ay];
    if(airLayers.pipe){
      for(const [id,path] of Object.entries(pipePaths)){
        if(id===(alt?'A':'E'))continue;
        // Extend the schematic to each marker. The 3D cover stops at the casing.
-       const entry={B:[664,336],C:[770,483],A:[712,550],D:[991,447]}[id];
+       if(id==='A'){
+         art+=line([aboveSettee,[ax,path[0][1],ay],...path.map(([x,z])=>[x,z,110])],'pipe');
+         continue
+       }
+       const entry={B:[664,336],C:[770,483],D:[991,447]}[id];
        const route=plan&&entry?[entry,...path]:path;
        art+=line(route.map(([x,z])=>[x,z,110]),'pipe')
      }
@@ -12295,7 +12318,7 @@ function projectAirDrawing(){
      // These are destinations in the two bathrooms, not surveyed floor traps.
      const routes=[[[657,356],[657,552],[792,552],[792,698]],
        [[788,501],[788,552],[792,552]],[[994,462],[994,698]],
-       alt?[[390,360],[423,360],[423,370],[657,370]]:[[716,538],[716,552]]];
+       alt?[[390,360],[423,360],[423,370],[657,370]]:[[ax+13,az+8],[ax+13,397],[657,397]]];
      for(const r of routes)art+=line(r,'drain');
      for(const x of [792,994])art+=dot(x,698,'drain');
      tag('common',alt?'E · B · C':'A · B · C',[792,753],'airBath');
@@ -12308,7 +12331,7 @@ function projectAirDrawing(){
    if(airLayers.supply){
      const arrows=alt?
        [[[373,364,95],[199,515,42]],[[391,386,95],[435,605,42]]]:
-       [[[689,555,93],[310,530,46]],[[690,568,93],[486,620,42]]];
+       [[[ax-26,az+21,ay-7],[285,535,46]],[[ax-6,az+37,ay-7],[471,627,42]]];
      if(airState.A)for(const path of arrows)art+=line(path,'supply',true);
      if(airState.B)art+=line([[628,335,186],[467,335,86]],'supply',true);
      if(airState.C)art+=line([[743,449,93],[708,253,58]],'supply',true);
@@ -12324,11 +12347,10 @@ function projectAirDrawing(){
        tag('bath2','En suite',[1032,803],'airRoom')
      }
    }
-   const gap=Math.max(0,(radius+3)/scale-35);
-   pin('A',alt?[389,347,100]:[730,552+gap,100]);
-   pin('B',[659,335,185]);pin('C',[754,483-gap,100]);pin('D',[987,446,74]);
+   pin('A',alt?[389,347,100]:aboveSettee);
+   pin('B',[659,335,185]);pin('C',[754,483,100]);pin('D',[987,446,74]);
    if(plan){
-     const e=tag('alt',alt?'A':'E',alt?[724,557+gap]:[389,347],'airPoint alternative',setAirFallback,alt?'Restore A above the Bedroom 2 door':'Try E above the study entrance');
+     const e=tag('alt',alt?'A':'E',alt?aboveSettee:[389,347],'airPoint alternative',setAirFallback,alt?'Restore A above the settee niche':'Try E above the study entrance');
      e.setAttribute('aria-pressed',false)
    }
  }else{
@@ -12356,7 +12378,7 @@ function projectAirDrawing(){
 const airDefaults={A:true,B:true,C:true,D:true,fallback:false,fan:0,hood:false,yard:false,aim:24};
 const airState={...airDefaults},airLayers={supply:true,pipe:true,drain:true,link:true};
 const airSpecs={
- A:['Living & dining','Above Bedroom 2, hall side',[703,609,747,542,148,37,72]],
+ A:['Living & dining','Above the settee niche',[379,580,541,433,146,12,69]],
  B:['Study','Right wall, behind chair',[465,329,658,335,149,15,66]],
  C:['Bedroom 2','Towards the window',[753,331,747,492,149,19,70]],
  D:['Main bedroom','Across the dressing aisle',[1171,432,991,446,149,16,68]],
@@ -12429,8 +12451,8 @@ function refreshAir(){
    row.dataset.mark=mark
  }
  const text=airPlanActive()?'Each unit has its own pipes. A, B and C drain to the common bath. D drains to the en suite. Confirm the ledge and sleeve on site.':
-   walking?'Tap a unit to switch it on or off. Select an eye to inspect a different wall.':'The covers follow the passage above the doors. Use Plan to trace the drain lines and unconfirmed ledge connection.';
- $('airExplain').textContent=airState.fallback?'E replaces A and runs behind the settee inside the study. Check access and width above the door.':text;
+   walking?'Tap a unit to switch it on or off. Select an eye to inspect a different wall.':'Unit A connects through the study to the passage above the doors. Use Plan to trace the drain lines and unconfirmed ledge connection.';
+ $('airExplain').textContent=airState.fallback?'E moves the living room unit from the settee niche to the study entrance. Check access and width above the door.':text;
  for(const b of $('airLayers').children){
    b.setAttribute('aria-pressed',airLayers[b.dataset.layer]);
    b.hidden=!airPlan&&b.dataset.layer==='drain'
@@ -13388,7 +13410,7 @@ vec3 fittings(vec3 p,vec3 n){
    hot+=h*(controls.x*stripA+controls.y*stripB+controls.z*ribbon(q,vec2(982.,228.),vec2(982.,383.),13.))*1.16;
  }
  if(p.z>399.&&p.z<465.&&p.x>430.&&p.x<652.&&p.y>60.&&p.y<220.){
-   float y=(p.y-89.)/1.37+56.;
+   float y=(p.y-89.)/${nicheScale}+56.;
    float led=0.;
    ${nicheOpenings.map(([l,b,r,t])=>`led=max(led,ribbon(vec2(p.x,y),vec2(${l+4}.,${t-2}.),vec2(${r-4}.,${t-2}.),8.));`).join(' ')}
    hot+=led*controls.y*2.85*(1.-smoothstep(416.,424.,p.z));
