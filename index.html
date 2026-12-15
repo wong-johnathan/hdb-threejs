@@ -1225,7 +1225,7 @@ body:not(.walking) #bathGuide,.walking #bathGuide:not([hidden])~#gallery{display
    <p class="airCaption" id="airExplain"></p>
    <details class="airNotes">
     <summary>Pipework &amp; site checks</summary>
-    <p>Run four separate insulated pipe pairs in accessible high-level trunking along the passage. Leave the cove lights, TV wall and curved entry clear.</p>
+    <p>The shared cover runs straight along the Bedroom 2 wall and turns towards D. Check whether the pipes can pass above the main bedroom door on site. Keep all four insulated pipe pairs accessible and clear of the cove lights, TV wall and curved entry.</p>
     <p>Each drain needs its own downhill run to an internal floor trap. Rings mark rooms only. Confirm the ledge and approved sleeve on site before routing the last section.</p>
     <p>Check clearance above the settee niche at A or above the study entrance at E. Allow space for servicing. Ask the installer to assess all four rooms together, including the study PC and printer. Keep clear of structural concrete and the shelter. Test all drains before closing the covers.</p>
    </details>
@@ -12161,9 +12161,11 @@ function updateKitchenAir(t){
 
 // Plan coordinates follow the wall faces of the built model. Each run represents
 // removable boxing, with separate insulated pairs inside. No assumed core holes.
+// Stay on the Bedroom 2 wall across the master doorway, turning once toward D.
+const passageZ=528;
 const pipePaths={
- study:[[673,374],[673,528]],hall:[[673,528],[851,528],[851,623],[978,623],[978,485]],
- C:[[770,501],[770,528]],A:[[acMounts.A[0],381],[673,381]],B:[[664,374],[673,374]],D:[[991,485],[978,485]],
+ study:[[673,374],[673,passageZ]],hall:[[673,passageZ],[978,passageZ],[978,485]],
+ C:[[770,501],[770,passageZ]],A:[[acMounts.A[0],381],[673,381]],B:[[664,374],[673,374]],D:[[991,485],[978,485]],
  E:[[391,346],[415,346],[415,381],[673,381]]
 };
 const pipeBoxes=[];
@@ -12300,6 +12302,7 @@ function projectAirDrawing(){
  if(!kitchen){
    const alt=airState.fallback;
    const [ax,,az,,,ay]=acMounts.A,aboveSettee=[ax,az+10,ay];
+   const outdoorJunction=[954,passageZ];
    if(airLayers.pipe){
      for(const [id,path] of Object.entries(pipePaths)){
        if(id===(alt?'A':'E'))continue;
@@ -12312,7 +12315,7 @@ function projectAirDrawing(){
        const route=plan&&entry?[entry,...path]:path;
        art+=line(route.map(([x,z])=>[x,z,110]),'pipe')
      }
-     if(plan)for(const p of [[673,528],[770,528],[954,623]])art+=dot(...p,'pipe')
+     if(plan)for(const p of [pipePaths.hall[0],pipePaths.C.at(-1),outdoorJunction])art+=dot(...p,'pipe')
    }
    if(plan&&airLayers.drain){
      // These are destinations in the two bathrooms, not surveyed floor traps.
@@ -12325,7 +12328,7 @@ function projectAirDrawing(){
      tag('suite','D',[994,753],'airBath');
    }
    if(airLayers.link){
-     art+=line([[954,623,110],[954,862,78],[980,862,78]],'link');
+     art+=line([[...outdoorJunction,110],[outdoorJunction[0],862,78],[980,862,78]],'link');
      tag('ledge',tiny?'Outdoor unit?':'Outdoor unit · verify ledge',[990,plan?910:960,45],'airLedge')
    }
    if(airLayers.supply){
