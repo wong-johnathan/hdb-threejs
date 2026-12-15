@@ -1121,6 +1121,33 @@ body:not(.walking) #bathGuide,.walking #bathGuide:not([hidden])~#gallery{display
 }
 @media(max-width:335px){#pipeControls svg{display:none}}
 
+#rackShortcut,#rackButton{font-weight:900;background:#367259;color:#fff;border:1px solid #2f634e;font-size:14px;white-space:nowrap}
+#rackShortcut{width:100%;border-radius:12px;padding:7px 9px;margin:4px 0 6px;font-size:13px}
+#rackShortcut .lucide,#rackDock .lucide{width:17px;height:17px}
+#rackDock{position:absolute;z-index:4;right:calc(var(--gap) + 7px);bottom:calc(var(--gap) + 10px);pointer-events:auto}
+#rackButton{box-shadow:0 0 0 2px #fffaf0,0 4px 12px #36221542;padding:10px 15px;height:42px}
+#rackButton[aria-expanded=true]{background:#e2f2df;color:#295a46;border-color:#89b496}
+#rackShortcut:hover,#rackButton:hover{filter:brightness(1.08)}
+#rackMenu{position:absolute;right:0;bottom:calc(100% + 9px);background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:9px;box-shadow:0 6px 24px #4e312239;width:210px;max-height:calc(100dvh - 155px);overflow:auto;overscroll-behavior:contain}
+#rackMenu button{width:100%;min-height:36px;border-radius:10px;padding:4px 7px;justify-content:space-between;font-size:13px;font-weight:850;gap:5px}
+#rackMenu button:hover{background:#f3ebdf}
+#rackMenu strong{min-width:63px;color:#397459;background:#e4f0e2;border-radius:9px;padding:4px 6px;font-size:12px;font-weight:900}
+#rackMenu [aria-pressed=true] strong{color:white;background:#367259}
+#rackMenu #rackView{justify-content:center;color:var(--green);background:#f4eddf;margin-top:5px}
+#rackMenu #rackView:hover{background:#e4f0e2}
+.walking #rackDock{top:74px;right:22px;bottom:auto}
+.walking #rackMenu{bottom:auto;top:calc(100% + 9px)}
+@media(max-width:1100px){body:not(.walking) #rackDock{bottom:calc(var(--gap) + 70px);right:18px}}
+@media(max-width:1010px){.walking #rackDock{top:58px;right:13px}#rackButton{font-size:13px;height:35px;padding:7px 11px}}
+@media(max-width:710px){body:not(.walking) #rackDock{bottom:61px;right:12px}#rackButton{font-size:12px}}
+@media(max-width:800px),(max-height:585px){
+ #rackMenu{padding:6px;width:186px;max-height:calc(50dvh - 118px);border-radius:15px}
+ #rackMenu button{min-height:clamp(32px,5.2dvh,44px);font-size:12px}
+ #rackMenu strong{padding:3px 4px;font-size:11px}
+ .wide #rackMenu{max-height:calc(100dvh - 155px)}
+}
+@media(max-height:500px) and (orientation:landscape){#rackMenu{max-height:calc(100dvh - 125px)}}
+
 </style>
 </head>
 <body>
@@ -1180,6 +1207,16 @@ body:not(.walking) #bathGuide,.walking #bathGuide:not([hidden])~#gallery{display
  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6a3 3 0 1 1 4.4 2.65Q12 9.3 12 11v.5M12 11.5 2.8 17a1.5 1.5 0 0 0 .8 2.8h16.8a1.5 1.5 0 0 0 .8-2.8Z"/></svg>
  <span>Open wardrobe</span>
 </button>
+<div id="rackDock" hidden>
+ <button id="rackButton" class="pill" aria-controls="rackMenu" aria-expanded="false" data-icon="cabinet">Kitchen racks</button>
+ <div id="rackMenu" hidden role="group" aria-label="Kitchen racks">
+  <button data-rack="dish">Dish cover<strong></strong></button>
+  <button data-rack="upper">Top shelf<strong></strong></button>
+  <button data-rack="middle">Middle shelf<strong></strong></button>
+  <button data-rack="lower">Bottom shelf<strong></strong></button>
+  <button id="rackView" data-icon="footprints">View up close</button>
+ </div>
+</div>
 <button id="hostAction" class="pill" hidden></button>
 <button id="ventAction" class="pill" hidden data-icon="fan" title="Switch the window exhaust fan"><span>Fan off</span></button>
 <button id="shoeAction" class="pill" hidden aria-expanded="false">
@@ -7493,6 +7530,71 @@ function makeShoeCabinet(paint,grain,profile,led){
  for(let i=0;i<7;i++)deck(10+27*Math.min(i,3),10+32.5*i,i,i>=4);
 }
 
+// Each tray travels along +X. Only the leaves of the dish door follow
+// the return into the cabinet. All four positions survive camera changes.
+const kitchenRacks=Object.fromEntries(['upper','middle','lower','dish'].map(id=>
+ [id,{parts:[],value:0,goal:0,motion:null}]));
+const rackTravel=45;
+function placeKitchenRack(id,value){
+ const rack=kitchenRacks[id];rack.value=value;
+ if(id!=='dish'){
+   for(const {mesh,x,travel} of rack.parts)mesh.position.x=x+rackTravel*travel*value;
+   return
+ }
+ const r=3.9;
+ for(const {mesh,offset,grip} of rack.parts){
+   const d=42*value-offset;
+   const angle=THREE.MathUtils.clamp(-d/r,0,Math.PI/2);
+   mesh.position.x=500.85-r*(1-Math.cos(angle))+Math.min(0,d+Math.PI*r/2)+(grip?1.96:0);
+   mesh.position.y=126.4-Math.max(0,d)+r*Math.sin(angle);
+   mesh.rotation.z=-angle
+ }
+}
+function setKitchenRack(id,on,instant=false){
+ const s=kitchenRacks[id];
+ s.goal=Number(!!on);
+ const delta=Math.abs(s.goal-s.value);
+ if(instant||reduced||!delta){
+   s.motion=null;placeKitchenRack(id,s.goal);
+   renderer.shadowMap.needsUpdate=true
+ }else s.motion={start:performance.now(),from:s.value,duration:Math.max(110,delta*(id==='dish'?830:640))};
+ request()
+}
+// Reserve the full sweep even while a shelf is moving. Leave the remaining
+// aisle navigable. Never reposition a headset during an interaction.
+function traysInAisle(){
+ return ['upper','middle','lower'].some(id=>kitchenRacks[id].value>0||kitchenRacks[id].goal)
+}
+function insideTraySweep(){
+ return posX>500&&posX<559&&posZ>893&&posZ<974
+}
+function toggleKitchenRack(id){
+ const extend=!kitchenRacks[id].goal;
+ if(id!=='dish'&&extend&&walking&&insideTraySweep()){
+   if(inVR)return;
+   posX=560
+ }
+ setKitchenRack(id,extend)
+}
+function kitchenRackAction(id){
+ const on=kitchenRacks[id].goal;
+ if(inVR&&id!=='dish'&&!on&&insideTraySweep())return ['Step back to pull out',()=>{}];
+ return [id==='dish'?(on?'Open dish rack':'Close dish rack'):(on?'Slide in ':'Pull out ')+id+' shelf',()=>toggleKitchenRack(id)]
+}
+function updateKitchenRacks(t){
+ let changed=false;
+ for(const [id,s] of Object.entries(kitchenRacks)){
+   if(!s.motion)continue;
+   const {start,from,duration}=s.motion;
+   const u=THREE.MathUtils.clamp((t-start)/duration,0,1);
+   placeKitchenRack(id,u===1?s.goal:THREE.MathUtils.lerp(from,s.goal,u*u*(3-2*u)));
+   if(u===1)s.motion=null;else request();
+   changed=true
+ }
+ if(changed)renderer.shadowMap.needsUpdate=true;
+ return changed
+}
+
 // Service spaces. Coordinates follow the reference image, with the floor at y = 0.
 {
   const ivory = '#fff0d8', china = '#fff9ed', biscuit = '#dfbe96', trim = '#bd885e';
@@ -7674,23 +7776,99 @@ function makeShoeCabinet(paint,grain,profile,led){
   box(625,86,1005,12,11,11,'#d5bd96',2);
   for(let i=0;i<4;i++)cyl(621+i*2.5,97,1005,1.7,1.3,14,dark,10);
 
-  // Pull-out appliance storage next to the fridge and a rack of white plates.
-  box(469,5,969,63,10,126,kick);
-  box(467,69,969,68,124,133,cabinet,3);
-  box(468,132,969,72,5,134,cabinet,2);
-  box(501,68,934,2,116,61,trim,1);
-  for(const z of [906,962])box(508,69,z,18,120,3,cabinet,1);
-  for (const y of [14,52,90,128])box(508,y,934,26,4,56,biscuit,1);
-  cyl(508,31,935,13,8,17,aluminium,16);
-  box(508,42,935,18,7,23,'#efe5d4',3);
-  box(508,69,935,22,26,42,slate,2);
-  box(520,69,935,3,21,38,gloss,1);
-  cyl(508,106,934,11,13,25,dark,16);
-  box(519,106,934,3,13,3,aluminium,1);
-  box(501,105,999,3,50,62,trim,1);
-  for(const y of [82,108]) box(506,y,999,17,3,65,biscuit,1.5);
-  for(let z=976;z<=1026;z+=8)frontDial(509,94,z,10,3,china);
-  for(const z of [984,1000,1016])cyl(507,115,z,6,5,11,china);
+  // The two bays sit inside the tall unit. Its face is at x=504, level with
+  // the doors above. Leave the full opening clear from the plinth to the cap.
+  const rackOak=new THREE.MeshStandardMaterial({color:'#d8b287',roughness:.62});
+  const rackLiner=new THREE.MeshStandardMaterial({color:'#bd895d',roughness:.73});
+  const satinRail=new THREE.MeshStandardMaterial({color:'#a28d75',metalness:.54,roughness:.34});
+  const rackMetal=new THREE.MeshStandardMaterial({color:'#69645f',metalness:.35,roughness:.38});
+  const crockery=new THREE.MeshStandardMaterial({color:'#fffaf1',roughness:.27});
+  const rackTag=(m,id)=>{m.userData.kitchenRack=id;return m};
+  box(467,4,969,65,8,132,kick,.7);
+  box(468,9,969,71,2,133,cabinet,.55);
+  box(468,132.6,969,71.8,2,133,cabinet,.55);
+  for(const z of [903.5,963.5,1034.5])box(468,70.8,z,71.4,121.6,2.2,cabinet,.42);
+  grain(box(438,70.8,933.5,3,121.6,58,rackLiner,.22));
+  box(468,44.2,999,71,68.5,68.8,cabinet,.8);
+  box(502.8,43.2,999,2.3,66,68,cabinet,.75);
+  box(469,79.8,999.7,74.2,3.6,72,'#fff1df',.7);
+  grain(rackTag(box(452.5,106.4,999,2,49.4,69,rackLiner,.36),'dish'));
+
+  // Fixed runners, telescoping middle runners, and travelling wooden trays.
+  // Individual meshes stay in the editable Kitchen cabinets paint group.
+  for(const [id,y] of [['upper',91],['middle',52],['lower',13]]){
+    const state=kitchenRacks[id];
+    const track=(mesh,travel=1)=>{
+      rackTag(mesh,id);state.parts.push({mesh,x:mesh.position.x,travel});return mesh
+    };
+    for(const s of [-1,1]){
+      rackTag(box(471,y,933.5+s*28.2,55,3.4,1.2,rackMetal,.3),id);
+      track(box(471,y,933.5+s*27.3,54,2.35,.76,aluminium,.18),.5);
+      track(box(471,y,933.5+s*26.64,53,1.6,.7,satinRail,.21));
+      track(grain(box(470,y+3,933.5+s*25.3,51,4.4,1.6,rackOak,.42)));
+    }
+    track(grain(box(471,y,933.5,54,3.2,52.6,rackOak,.68)));
+    track(grain(box(444.8,y+4,933.5,1.8,5.6,52,rackOak,.44)));
+    track(grain(box(499,y,933.5,3.2,5.1,56.4,rackOak,.66)));
+    track(box(500.54,y+.28,933.5,.5,2.35,18,kick,.24));
+    track(box(501.22,y+1.12,933.5,1.65,.72,18,satinRail,.28));
+    if(id==='upper'){
+      // Air fryer with separate basket and brushed pull.
+      track(cyl(476,y+2.7,933.5,13,12,2.2,dark,36));
+      track(cyl(476,y+15.1,933.5,11.8,14.5,24.6,ink,40));
+      track(cyl(476,y+27.7,933.5,11.3,11.85,1.15,gloss,40));
+      track(cyl(476,y+16,933.5,13.38,13.53,.62,gloss,40));
+      track(box(489.3,y+18.6,933.5,5,3.4,4,gloss,1.1));
+      track(box(492.2,y+13.7,933.5,2.9,13,3.5,aluminium,1));
+    }else if(id==='middle'){
+      // Compact oven.
+      track(box(473,y+14.9,933.5,36,26.6,43,slate,2));
+      track(box(491.3,y+14.9,933.5,2,23.1,40,gloss,1.1));
+      track(box(492.5,y+13,931.5,1,16.6,33,ovenGlass,.42));
+      track(box(493.8,y+22.4,931.5,2,1.4,32,aluminium,.52));
+      for(const h of [11,18])track(cyl(493,y+h,950.7,1.6,1.6,1.8,aluminium,20)).rotation.z=half;
+    }else{
+      // Lidded rice cooker.
+      track(cyl(474,y+3.25,933.5,11.4,10.8,3.3,slate,28));
+      track(cyl(474,y+13,933.5,14,11,18,ivory,32));
+      track(cyl(474,y+21,933.5,14.3,14,.92,satinRail,32));
+      track(cyl(474,y+23.4,933.5,13.1,14.25,4.2,crockery,32));
+      track(box(474,y+26.25,933.5,4.7,2.6,12,biscuit,1));
+      track(box(487.5,y+15,933.5,1.65,5.7,9,satinRail,1));
+    }
+  }
+
+  // Dish drainer behind the shutter. The plate rack, cups and drip tray
+  // all finish short of the guide tracks on the cabinet's inner cheeks.
+  const dish=m=>rackTag(m,'dish');
+  dish(box(475,82.8,999,40,1.8,66,aluminium,.85));
+  for(const x of [468.8,481])dish(box(x,85.4,999,1.5,1.6,65,satinRail,.72));
+  for(let z=971;z<=1027;z+=7) dish(box(475,89.5,z,17,1.25,.9,aluminium,.43));
+  for(let z=974.5;z<1027;z+=7){
+    const plate=dish(cyl(475,95.8,z,10.2,7.8,2.5,crockery,36));
+    plate.rotation.x=-half;
+    dish(frontDial(475,95.8,z-1.33,10.25,.65,crockery));
+    dish(frontDial(475,95.8,z+1.63,5.6,1,crockery));
+  }
+  dish(grain(box(475,107.9,999,40.5,2.3,68,rackOak,.56)));
+  const cupProfile=[[0,0],[4.6,0],[5.1,.7],[6,11.1],[5.96,11.5],[5.4,11.5],[5.26,11.2],[4.36,1.3],[0,1.3]];
+  const cupGeometry=new THREE.LatheGeometry(cupProfile.map(([x,y])=>new THREE.Vector2(x,y)),28);
+  for(const z of [979,999,1019]){
+    dish(make(cupGeometry,crockery,482,109.1,z));
+    dish(make(new THREE.TorusGeometry(3.08,.74,8,20),crockery,482,115.2,z-5.8)).rotation.y=half;
+  }
+  for(const z of [965.85,1032.15])dish(box(500,104.1,z,5.8,45,2.4,cabinet,.38));
+  dish(box(501.7,129,999,4.1,5.1,68.5,cabinet,.6));
+  // A tambour door feeds horizontally into the head space, bending through
+  // a quarter circle before travelling straight down the front of the rack.
+  const tambour=kitchenRacks.dish;
+  for(let i=0;i<16;i++){
+    const slat=dish(box(0,0,999,1.38,2.77,64.2,cabinet,.28));
+    tambour.parts.push({mesh:slat,offset:1.4+2.8*i});
+  }
+  tambour.parts.push({mesh:dish(box(0,0,999,2.25,2.8,64.2,rackOak,.4)),offset:-1.4});
+  tambour.parts.push({mesh:dish(box(0,0,999,2.25,1.19,21,satinRail,.49)),offset:-1.4,grip:true});
+  placeKitchenRack('dish',0);
 
   const fridge=metal(item('Kitchen','Fridge','fridge','#807b72'));
   box(467,6,859,60,10,70,shade,3);
@@ -9258,7 +9436,7 @@ function paint(obj,hex){
 $('picker').oninput=e=>paint(chosen,e.target.value);
 let timer;
 $('reset').onclick=()=>{
- resetBedroomTV();resetAir();
+ resetBedroomTV();resetAir();resetKitchenRacks();
  setHosting('table',false);setHosting('settee',false);setHosting('sofa',false);
  for(const b of bathWindows)setExtractor(b,false);
  moveMasterBed(0,0,false);setAllBlinds(0);for(let o of pieces)paint(o,o.initial);slideStorage('closed');setShoes(false);frameArt('art');wardrobeView('closed');
@@ -9372,6 +9550,11 @@ canvas.onpointerup=e=>{if(walking)return endLook(e);
    if(hit?.airKey)toggleAirDevice(hit.airKey);
    else if(hit?.bathWindow)toggleExtractor(hit.bathWindow);
    else if(hit?.blindIndex!=null)toggleBlind(hit.blindIndex);
+   else if(hit?.kitchenRack){
+     if(!focus)showRoom('Kitchen',1);
+     if(!comparing)select(rackCabinet);
+     toggleKitchenRack(hit.kitchenRack)
+   }
    else if(hit?.shoeLeaf||hit?.insideShoe)operateShoes();
    else if(hostPart(hit?.part)){
      const key=hostPart(hit.part);
@@ -9432,9 +9615,9 @@ function frame(t){
  o.paint.color.lerpColors(o.from,o.goal,u*u*(3-2*u));
  if(u===1)o.from=null;else request()
  }
- animateHosting(t);updateExtractors(t);animateMasterBed(t);airSceneUpdate(t);updateBlinds(t);updateSecondRoom(t);updateShoeMotion(t);rebuildField();if(walking)walkFrame(t);else{pose();draw()}
+ animateHosting(t);updateKitchenRacks(t);updateExtractors(t);animateMasterBed(t);airSceneUpdate(t);updateBlinds(t);updateSecondRoom(t);updateShoeMotion(t);rebuildField();if(walking)walkFrame(t);else{pose();draw()}
  if(airOpen&&!walking)projectAirDrawing();
- syncWardrobeAction();syncShoeAction();syncBedPanel();syncHosting();syncBedroomTV()
+ syncWardrobeAction();syncShoeAction();syncBedPanel();syncHosting();syncBedroomTV();syncRackControls()
 }
 const config=JSON.parse($('savedColors').textContent);const saved=config.colors||config;
 for(let obj of pieces){
@@ -9444,7 +9627,7 @@ for(let obj of pieces){
 }
 $('save').onclick=()=>{
  const a=document.createElement('a');
- const file=originalMarkup.replace(/<script type="application\/json" id="savedColors">[^<]*/,()=>'<script type="application/json" id="savedColors">'+JSON.stringify({air:airState,bedTV:{size:tvState.size,on:tvState.on&&!tvObjectURL},lSofa:hosting.sofa.on,extended:hosting.table.on,setteeOpen:hosting.settee.on,extractors:Object.fromEntries(bathWindows.map(b=>[b.key,b.on])),masterBed:bedState,blinds:blinds.map(b=>b.goal),shoesOpen:shoeOpen,realistic:photo.requested,ev:+$('exposure').value,colors:pieces.map(o=>o.hex),room2:{layout:bedroomMode,open:bedOpen,wardrobe:storageSide},display:frameMode,night,ceiling,wardrobe:wardrobeMode,lights:{levels,mood,accentHex}}));
+ const file=originalMarkup.replace(/<script type="application\/json" id="savedColors">[^<]*/,()=>'<script type="application/json" id="savedColors">'+JSON.stringify({racks:savedKitchenRacks(),air:airState,bedTV:{size:tvState.size,on:tvState.on&&!tvObjectURL},lSofa:hosting.sofa.on,extended:hosting.table.on,setteeOpen:hosting.settee.on,extractors:Object.fromEntries(bathWindows.map(b=>[b.key,b.on])),masterBed:bedState,blinds:blinds.map(b=>b.goal),shoesOpen:shoeOpen,realistic:photo.requested,ev:+$('exposure').value,colors:pieces.map(o=>o.hex),room2:{layout:bedroomMode,open:bedOpen,wardrobe:storageSide},display:frameMode,night,ceiling,wardrobe:wardrobeMode,lights:{levels,mood,accentHex}}));
  const url=URL.createObjectURL(new Blob([file],{type:'text/html;charset=utf-8'}));
  a.href=url;a.download='Verandah-Kallang.html';a.click();setTimeout(()=>URL.revokeObjectURL(url),10000)
 };
@@ -10373,6 +10556,7 @@ const stations=[
 const bedroomApproach=[747,597,747,250];
 // Close views of the entry and living-room built-ins, alongside the photo angles.
 const details={
+ 'kitchen-racks':['Kitchen racks',10,[638,898,478,965,107,-12,66]],
  'bed-tv':['Main bedroom TV',12,[1040,mainBedCenterZ,mainTVScreen.position.x,mainBedCenterZ,120,0,62]],
  'sofa':['Living room sofa',0,[338,586,201,452,132,-23,66]],
  'dining-table':['Dining table',8,[323,514,462,671,151,-22,76]],
@@ -10464,6 +10648,7 @@ function free(x,z,r=12,stepping=false){
   if((b>z)!==(d>z)&&x<(c-a)*(z-b)/(d-b)+a)inside=!inside
  }
  if(!inside)return false;
+ if(x<547+r&&z>905-r&&z<962+r&&x>432-r&&traysInAisle())return false;
  for(let i=0;i<obstacles.length;i++){
   const [a,b,c,d]=obstacles[i];
   // The seated reference starts on the bed. Let the visitor step down from it.
@@ -11099,6 +11284,7 @@ function cabinetAt(event){
  const hit=ray.intersectObjects(targets,false).find(({object:m})=>
    m.visible&&m.parent.visible&&!(m.userData.part?.name==='Shower'&&m.material.transparent));
  if(hit?.object.userData.airKey)return {click:()=>toggleAirDevice(hit.object.userData.airKey)};
+ if(hit?.object.userData.kitchenRack)return {click:()=>toggleKitchenRack(hit.object.userData.kitchenRack)};
  if(hit?.object.userData.bathWindow)return {click:()=>toggleExtractor(hit.object.userData.bathWindow)};
  if(!hit)return null;
  const {part,shoeLeaf,insideShoe,blindIndex}=hit.object.userData;
@@ -12749,6 +12935,67 @@ function setupAir(){
  refreshAir();airSceneUpdate(performance.now())
 }
 
+// Both the room view and walkthrough expose the four controls. The close-up
+// is also listed in the map and can be opened directly from a shared link.
+const rackCabinet=pieces.find(o=>o.name==='Kitchen cabinets');
+const rackMenu=$('rackMenu'),rackButton=$('rackButton'),rackDock=$('rackDock');
+const rackShortcut=document.createElement('button');
+rackShortcut.id='rackShortcut';
+rackShortcut.innerHTML=icons.cabinet+'View kitchen racks'+icons['chevron-right'];
+rackCabinet.row.before(rackShortcut);
+function viewKitchenRacks(){
+ setRackMenu(false);
+ visitDetail('kitchen-racks');
+ canvas.focus({preventScroll:true})
+}
+function setRackMenu(open){
+ rackMenu.hidden=!open;
+ rackButton.setAttribute('aria-expanded',open)
+}
+function resetKitchenRacks(){
+ for(const id of Object.keys(kitchenRacks))setKitchenRack(id,false);
+ setRackMenu(false)
+}
+function savedKitchenRacks(){
+ return Object.fromEntries(Object.entries(kitchenRacks).map(([id,state])=>[id,!!state.goal]))
+}
+const rackButtons=[...rackMenu.querySelectorAll('[data-rack]')];
+function syncRackControls(){
+ const show=!airOpen&&!lighting&&!bedPanelOpen&&(walking?here==='Kitchen':focus==='Kitchen'||!focus&&chosen===rackCabinet);
+ if(!show&&!rackMenu.hidden)setRackMenu(false);
+ if(rackDock.hidden===show)rackDock.hidden=!show;
+ if(!show||rackMenu.hidden)return;
+ for(const b of rackButtons){
+   const id=b.dataset.rack,on=!!kitchenRacks[id].goal;
+   if(b.getAttribute('aria-pressed')===String(on))continue;
+   b.setAttribute('aria-pressed',on);
+   b.setAttribute('aria-label',kitchenRackAction(id)[0]);
+   b.querySelector('strong').textContent=id==='dish'?(on?'Raise':'Lower'):(on?'Push in':'Pull out')
+ }
+}
+rackButton.onclick=()=>{
+ const open=rackMenu.hidden;
+ if(open&&!walking){
+   if(focus!=='Kitchen'||Math.sin(goalAngle)<.6)showRoom('Kitchen',1);
+   if(!comparing&&chosen!==rackCabinet)select(rackCabinet)
+ }
+ setRackMenu(open);syncRackControls();
+};
+rackShortcut.onclick=$('rackView').onclick=viewKitchenRacks;
+for(const b of rackButtons)b.onclick=e=>{
+ toggleKitchenRack(b.dataset.rack);syncRackControls();
+ // On smaller screens the popover covers the moving shelves. Keep it
+ // available for consecutive actions when navigating with the keyboard.
+ if(e.detail&&view.clientWidth<640){setRackMenu(false);rackButton.focus({preventScroll:true})}
+};
+document.addEventListener('pointerdown',e=>{
+ if(!rackMenu.hidden&&!rackDock.contains(e.target))setRackMenu(false)
+});
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&!rackMenu.hidden){e.preventDefault();e.stopPropagation();setRackMenu(false);rackButton.focus()}
+},true);
+for(const id of Object.keys(kitchenRacks))if(config.racks?.[id]===true)setKitchenRack(id,true,true);
+
 const ctrl={},markers=[],moods=[],levelsBeforeOff={};
 const coveInk={coveA:'#11675f',coveB:'#a2512b',coveC:'#76578c'};
 const symbolInk={D:'#bb692b',T:'#357858',P:'#704f86',F:'#397a88',V:'#81589d'};
@@ -14088,19 +14335,20 @@ function vrDaylight(world,keep){
  sun.position.copy(center).addScaledVector(direction,18);sun.lookAt(center);
  sun.layers.set(1);sun.updateMatrixWorld();
  const sunVP=new THREE.Matrix4().multiplyMatrices(sun.projectionMatrix,sun.matrixWorldInverse);
- const maps=photo.maps;
+ const maps=photo.maps,racks=Object.values(kitchenRacks);
  let last=null;
  function update(){
    maps.circuits.value.set(level('coveA'),level('coveB'),level('coveC'),level('pendant'));
    // Allocate the comparison texture even when the first frame is at night.
    if(night&&last!==null)return false;
    // Wait for the final pose. Don't run an extra pass on every XR frame.
-   const moving=masterMotion.length||shoeMotion||storageMotion||bedMotion||
+   const moving=masterMotion.length||shoeMotion||storageMotion||bedMotion||racks.some(r=>r.value!==r.goal)||
      kitchenAir.yardSlide!==Number(airState.yard)||acCases.some(u=>u.open!==u.goal)||
      hosting.table.travel||hosting.settee.travel||hosting.sofa.travel||blinds.some(b=>b.animate);
    if(moving&&last!==null)return false;
    const state=[...mattressPose,shoeProgress,wardrobeMode,storageSlide,slideAmount,tvState.size,tvState.on,
-     hosting.table.t,hosting.settee.t,hosting.sofa.t,kitchenAir.yardSlide,...acCases.map(u=>u.open),...blinds.map(b=>b.drop)].join('/');
+     hosting.table.t,hosting.settee.t,hosting.sofa.t,kitchenAir.yardSlide,
+     ...racks.map(r=>r.value),...acCases.map(u=>u.open),...blinds.map(b=>b.drop)].join('/');
    if(last===state)return false;
    last=state;return true
  }
@@ -14291,7 +14539,7 @@ function makeVRModel(real=false){
  }
  function register(m){
    const mat=m.material,g=m.geometry,d=m.userData;
-   if(!d.backdrop&&m!==flooring&&!d.contact&&(d.airKey||d.part||d.bathWindow||d.blindIndex!=null||d.kitchenPanel||m.castShadow))pickables.push(m);
+   if(!d.backdrop&&m!==flooring&&!d.contact&&(d.kitchenRack||d.airKey||d.part||d.bathWindow||d.blindIndex!=null||d.kitchenPanel||m.castShadow))pickables.push(m);
    if(!mat.isMeshStandardMaterial||mat.transparent||mat.emissiveMap||mat.emissive.getHex()||(mat.alphaTest&&m!==flooring)||!g.attributes.normal){
      // Keep the bedroom's live video material and its sRGB texture shared
      // with the walkthrough. Only the living-room TV uses the fixed still.
@@ -14300,8 +14548,9 @@ function makeVRModel(real=false){
      flat.add(clone);copies.push([m,clone]);return
    }
    if(!g.boundingSphere)g.computeBoundingSphere();
-   // Rotating fan blades should not re-upload the entire shell each frame.
-   const zone=d.airKey==='fan'?'circulator':d.part?.room||'shell';
+   // Keep moving racks and the fan separate from stationary cabinetry
+   // so their transform updates upload only the affected batch.
+   const zone=d.kitchenRack?'racks':d.airKey==='fan'?'circulator':d.part?.room||'shell';
    const kind=real?realFinish(mat,d.part):0;
    const cast=!!(real&&m.castShadow&&m!==flooring);
    const id=[zone,mat.map?.id||0,mat.side,kind,cast,real?Math.round(mat.metalness*4):0].join('/');
@@ -14316,7 +14565,7 @@ function makeVRModel(real=false){
  function collect(node){
    if(node.isMesh){
      const d=node.userData;
-     if(node.visible||d.airKey||d.part===mainTV||d.chaise||d.wardrobe||d.display||d.insideShoe||d.part===storagePiece||
+     if(node.visible||d.kitchenRack||d.airKey||d.part===mainTV||d.chaise||d.wardrobe||d.display||d.insideShoe||d.part===storagePiece||
          d.part===lowerBed||d.part===diningTable||d.part?.name==='Dining chairs')register(node)
    }else if(node.visible)for(const child of node.children)collect(child)
  }
@@ -14480,6 +14729,7 @@ const vrRooms=['Entry','Living room','Dining area','Kitchen','Study','Bedroom 2'
 function vrAction(m){
  const d=m.userData,o=d.part;
  if(d.airKey)return [airLabel(d.airKey),()=>toggleAirDevice(d.airKey)];
+ if(d.kitchenRack)return kitchenRackAction(d.kitchenRack);
  const seatKey=vrSeatFor(m);
  if(seatKey){
    if(seatKey===vr.seat){
@@ -14831,6 +15081,7 @@ function vrFrame(t,frame){
    trackVR(v,pose,inputs,dt);
    here=locate(posX,posZ);
    animateHosting(t);updateExtractors(t);animateMasterBed(t);updateBlinds(t);airSceneUpdate(t);
+   updateKitchenRacks(t);
    updateSecondRoom(t);updateShoeMotion(t);rebuildField();vrRestPose(v);if(!v.seat)clearHostingSpace();updateDoors(dt);
    const x=posX,z=posZ;
    anchorVR(v);v.sync();v.controls.update(frame,space,inputs);
@@ -14884,7 +15135,7 @@ async function startVR(){
    v.real=$('vrReal').checked&&photo.loaded;
    photo.mirrors?.reset();studioMode(v.real);courtPhoto.value=+v.real;
    vrLanding(vrStart.value);
-   updateBlinds(now());updateShoeMotion(now());updateDoors(0);airSceneUpdate(now());rebuildField();
+   updateBlinds(now());updateShoeMotion(now());updateDoors(0);airSceneUpdate(now());updateKitchenRacks(now());rebuildField();
    Object.assign(v,makeVRModel(v.real));v.controls=makeVRControls(v);
    if(seat)vrSit(seat);
    renderer.shadowMap.enabled=false;
