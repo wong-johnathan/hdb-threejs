@@ -1026,8 +1026,8 @@ body:not(.walking) #bathGuide,.walking #bathGuide:not([hidden])~#gallery{display
 #airLayers button{padding:8px 9px;gap:8px;justify-content:flex-start;border-radius:11px;border:1px solid #e4dbcc;color:#8e7d70}
 #airLayers button[aria-pressed=true]{background:#faf8f0;color:#5c493d}
 #airLayers i{width:22px;border-top:3px solid #077967}
-#airLayers [data-layer=pipe] i{border-color:#205bb8}
-#airLayers [data-layer=drain] i{border-top:dashed 3px #b24b26}
+#airLayers [data-layer=pipe] i{border-color:#50842a}
+#airLayers [data-layer=drain] i{border-top:dashed 3px #1e5da3}
 #airLayers [data-layer=link] i{border-top:dotted 3px #795a8e}
 #airLayers [aria-pressed=false]{text-decoration:line-through;opacity:.68}
 .airCaption,.airNotes p{font-size:12.5px;line-height:1.44;color:#785e4e;margin-top:11px}
@@ -1047,13 +1047,13 @@ body:not(.walking) #bathGuide,.walking #bathGuide:not([hidden])~#gallery{display
 #airLines{fill:none;stroke-linecap:round;stroke-linejoin:round}
 #airPins>*{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font-size:12px;font-weight:900;box-shadow:0 2px 6px #30181332}
 #airPins .airPoint{pointer-events:auto;color:white;background:var(--spot,#0d7365);border:2px solid #fffdf5;border-radius:50%;width:var(--pin);height:var(--pin);font-size:calc(var(--pin)*.51);line-height:1}
-.airPoint.mark-E,.airPoint.alternative{--spot:#795a8e}
+.airPoint.mark-E{--spot:#795a8e}
 .airPoint.mark-hood{--spot:#b24b26}
 .airPoint.mark-yard{--spot:#205bb8}
 #airPins .airPoint[aria-pressed=false]{color:var(--spot,#676152);background:#fffbf0;border-color:currentColor}
 #airPins .airPoint:hover{transform:translate(-50%,-50%) scale(1.15)}
 .airRoom,.airBath,.airLedge{color:white;background:#29403af0;border:1px solid #fffcf0;border-radius:8px;padding:4px 9px;line-height:1.1}
-.airBath{background:#a64121}
+.airBath{background:#1e5da3}
 .airLedge{background:#f8f1f8;border:2px dashed #795a8e;color:#6b447c}
 @media(prefers-reduced-motion:no-preference){
  .airFlowTrail{animation:supply .95s linear infinite}
@@ -1099,6 +1099,27 @@ body:not(.walking) #bathGuide,.walking #bathGuide:not([hidden])~#gallery{display
 }
 @media(max-width:430px){.top button svg,.top #furnitureTab svg{display:none}}
 @media(max-width:365px){.top button{font-size:12px}.walking #tools #walkAir{left:146px}}
+
+#airRev{display:inline-block;vertical-align:middle;font:800 10px Nunito,sans-serif;letter-spacing:.45px;text-transform:uppercase;color:#476e2d;background:#e8efda;border-radius:6px;padding:3px 6px}
+#pipeControls{display:flex;gap:5px;margin:10px 0}
+#airPanel #pipeControls button{white-space:nowrap;font-size:12px;gap:4px}
+#airPanel #pipeControls svg{width:14px;height:14px}
+#airPanel #pipeControls button{background:#e4efe9;color:#176457;padding:9px 5px;border-radius:11px;flex:1}
+#airPanel #pipeControls button[aria-pressed=true]{color:#fff;background:#176b61}
+#airPanel #turnDiagram>svg{display:block;width:100%;height:auto;max-width:365px;margin:10px auto 0}
+#airPanel .airNotes{padding:9px 0;margin:0;border-top:1px solid #eae1d4}
+#airExplain{margin-bottom:11px}
+#airPanel .airCaption,#airPanel .airNotes p{font-weight:650}
+#airPanel #airLayers button{font-size:12px;gap:6px;padding:8px 6px}
+#airPanel #airLayers i{width:19px}
+#airLayers{grid-template-columns:1fr 1.06fr}
+#airLegend{margin-top:10px}
+.airPoint.mark-A,[data-mark="A"]{--spot:#204fab;--dot:#204fab}
+@media(max-width:710px){
+ #pipeControls{margin:6px 0}
+ #airPanel #pipeControls button{padding:7px 0}
+}
+@media(max-width:335px){#pipeControls svg{display:none}}
 
 </style>
 </head>
@@ -1208,26 +1229,61 @@ body:not(.walking) #bathGuide,.walking #bathGuide:not([hidden])~#gallery{display
  </div>
  <div id="airScroll">
   <div id="airMain">
-   <div class="line airHead"><h3>Indoor units</h3><button id="airAll" data-icon="power"><span>All off</span></button></div>
+   <div class="line airHead"><h3>Indoor units <small id="airRev">Rev 03</small></h3><button id="airAll" data-icon="power"><span>All off</span></button></div>
    <div id="airRooms"></div>
-   <button id="airFallback" class="line" aria-pressed="false">
-    <b>E</b><span>Use study entrance<small>Alternative to A</small></span><i></i>
-   </button>
+   <div id="pipeControls">
+    <button id="inspect-storage" data-icon="eye" title="Look above the Bedroom 2 wardrobe">Storage</button>
+    <button id="inspect-turn" data-icon="eye">Turn at D</button>
+    <button id="airCover" aria-pressed="false">Lift cover</button>
+   </div>
    <div id="airLegend">
     <h3>Plan layers</h3>
     <div id="airLayers">
      <button data-layer="supply"><i></i>Airflow</button>
-     <button data-layer="pipe"><i></i>Trunking</button>
-     <button data-layer="drain"><i></i>Drains</button>
-     <button data-layer="link"><i></i>To verify</button>
+     <button data-layer="pipe"><i></i>Refrigerant</button>
+     <button data-layer="drain"><i></i>Gravity drains</button>
+     <button data-layer="link"><i></i>Verify ledge</button>
     </div>
    </div>
    <p class="airCaption" id="airExplain"></p>
+   <details class="airNotes" id="turnDiagram">
+    <summary>Pipe detail at D</summary>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 152" width="100%" role="img" aria-label="Three pipe pairs above Bedroom 2 storage turn below unit D. Its fourth pair runs alongside them towards the en suite." font-family="Nunito, sans-serif" font-weight="800" font-size="12" fill="#18574e">
+  <rect width="280" height="152" rx="13" fill="#f4f2e8"/>
+  <text x="65" y="20" text-anchor="middle">Bedroom 2</text>
+  <text x="209" y="20" text-anchor="middle">Main bedroom</text>
+  <g fill="#d3cfc0" stroke="#aba797">
+    <path d="M125 1h12v87h-12zM125 121h12v30h-12z"/>
+    <path d="M125 83h12M125 126h12"/>
+  </g>
+  <rect x="12" y="55" width="108" height="76" rx="5" fill="#ebdfcc" stroke="#c9b899"/>
+  <path d="M13 63h106M13 123h106M66 55v8M66 123v8" fill="none" stroke="#c9b899"/>
+  <path d="M55 59h6m10 0h6" stroke="#a89170" stroke-width="1.8" stroke-linecap="round"/>
+  <text x="66" y="81" text-anchor="middle" font-size="11.5">Above storage</text>
+  <g fill="none" stroke="#52802c" stroke-width="3.6" stroke-linecap="round">
+    <path d="M21 96h130a21 21 0 0 1 21 21v19"/>
+    <path d="M21 104h130a13 13 0 0 1 13 13v19"/>
+    <path d="M21 112h130a5 5 0 0 1 5 5v19"/>
+    <path d="M157 78v3q0 7 7 7h8q8 0 8 8v40"/>
+  </g>
+  <rect x="139" y="30" width="34" height="52" rx="7" fill="#146356" stroke="#fff" stroke-width="1.5"/>
+  <path d="M168 38v36" stroke="#92c7b3" stroke-width="1.8" stroke-linecap="round"/>
+  <text x="154" y="61" text-anchor="middle" fill="#fff" font-size="15" font-weight="900">D</text>
+  <path d="M197 117v19m-5-5 5 5 5-5" fill="none" stroke="#52802c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="208" y="132">En suite</text>
+</svg>
+    <p>Three insulated pairs cross above the wardrobe. D has a separate pair beside the bend. Leave access to the cover and mounting plate.</p>
+   </details>
    <details class="airNotes">
     <summary>Pipework &amp; site checks</summary>
-    <p>The shared cover runs straight along the Bedroom 2 wall and turns towards D. Check whether the pipes can pass above the main bedroom door on site. Keep all four insulated pipe pairs accessible and clear of the cove lights, TV wall and curved entry.</p>
-    <p>Each drain needs its own downhill run to an internal floor trap. Rings mark rooms only. Confirm the ledge and approved sleeve on site before routing the last section.</p>
-    <p>Check clearance above the settee niche at A or above the study entrance at E. Allow space for servicing. Ask the installer to assess all four rooms together, including the study PC and printer. Keep clear of structural concrete and the shelter. Test all drains before closing the covers.</p>
+    <p>Check the space beside the Bedroom 2 doorway at A. Confirm permitted wall crossings near B, C and D. Stagger the fixings and pipe exits for B and C. Keep concrete, beams and lintels intact.</p>
+    <p>Check the bend clearance at D and confirm the outdoor ledge and sleeve. Keep all four pipe pairs separate and accessible.</p>
+    <p>Each drain needs a continuous downhill slope. Blue rings indicate bathrooms only. Check floor trap positions and water-test all drains before closing the covers.</p>
+   </details>
+   <details id="airCompare" class="airNotes"><summary>Compare an earlier placement</summary>
+   <button id="airFallback" class="line" aria-pressed="false">
+    <b>E</b><span>Use study entrance<small>Earlier alternative to A</small></span><i></i>
+   </button>
    </details>
   </div>
   <div id="airCook" hidden>
@@ -6777,9 +6833,8 @@ const nicheOpenings=[
   [439,81,477,103],[481,56,520,103],[564,83,643,103],
   [439,56,477,77],[524,56,643,79]
 ];
-// Keep the low shelf clear of the raised seat lid. The top opening stops
-// below the living-room aircon, leaving the concealed light above it.
-const nicheScale=1.16;
+// The return wall carries A, leaving the full height for the settee niche.
+const nicheScale=1.37;
 const nicheY=y=>89+(y-56)*nicheScale;
 // Keep the window edge and the 256-unit span fixed. The stepped ends
 // project another 7 units beyond the 70 cm central work surface.
@@ -7113,7 +7168,7 @@ let placeSettee,mainTV,mainTVMount,mainTVFrame,mainTVScreen,mainTVVideo,mainTVLE
     const y=full?nicheY:(v=>v);
     const face=new THREE.Shape();
     face.moveTo(399.5,0);face.lineTo(682.7,0);
-    face.lineTo(682.7,full?249.6:188);face.lineTo(399.5,full?249.6:188);
+    face.lineTo(682.7,full?249.6:158);face.lineTo(399.5,full?249.6:158);
     face.closePath();
     for(const [l,b,r,t] of nicheOpenings)face.holes.push(recess([l,y(b),r,y(t)]));
     const g=new THREE.ExtrudeGeometry(face,{depth:23.7,bevelSize:.46,bevelThickness:.46,bevelSegments:3,curveSegments:6});
@@ -8506,10 +8561,11 @@ const storagePiece=(()=>{
    }
  });
  const cane=new THREE.MeshStandardMaterial({map:weave,roughness:.95});
- // The dollhouse keeps the face low. The walkthrough continues up to the ceiling.
+ // Leave a service gap above the cupboard for the removable aircon cover.
+ // The sliding doors, lower rails and their contents stay at their original heights.
  for(const full of [false,true]){
    const start=piece.group.children.length;
-   const cap=full?181:108,H=full?247:113;
+   const cap=full?181:108,H=full?233:113;
    box(879,3,486,151,6,44,trim,1.2);
    box(879,H/2+2,509,156,H-4,2,trim,.7);
    box(879,7,482.5,157,4,55,oak,1.15);
@@ -8521,10 +8577,11 @@ const storagePiece=(()=>{
     box(879,cap-.4,z,150,1.1,1.6,trim,.4)
    }
    if(full){
-     box(879,244,483,158,8,54,oak,1.2);
-     box(879,213,486,151,55,46,oak,1);
+     box(879,H-3,483,158,6,54,oak,1.2);
+     const upper=H-6-(cap+5),midY=cap+5+upper/2;
+     box(879,midY,486,151,upper,46,oak,1);
      for(const x of [822.75,860.25,897.75,935.25]){
-       box(x,212.9,458.3,36.9,53.5,4,finish,1.6)
+       box(x,midY,458.3,36.9,upper-1.5,4,finish,1.6)
      }
      for(const x of [841.5,916.5])for(const dir of [-1,1]){
        ball(x+dir*4.3,194,455.98,1.5,1.5,1.24,brass)
@@ -11870,11 +11927,11 @@ $('tvTitle').textContent='Earth from orbit · NASA';
 setTVSize(config.bedTV?.size);setTVPower(config.bedTV?.on===true);
 
 // Origins are on the finished wall, at case centre. Local +Z points into
-// the room. A sits flush with the plaster over the centre of the settee niche.
+// the room. A faces west from the return beside the Bedroom 2 doorway.
 const acMounts={
- A:[541,217,423.2,0,86,170],
+ A:[683,224,475.5,-Math.PI/2,81,124],
  B:[678,229,335,-Math.PI/2,77,185],
- C:[747,226,512,Math.PI,77,98],
+ C:[694,224,348,Math.PI/2,77,122],
  D:[971,226,446,Math.PI/2,77,92],
  // The fallback has less room under the window cove and beside the blind.
  E:[399,222.5,347,-Math.PI/2,81,98]
@@ -11937,7 +11994,7 @@ function setupAirUnits(){
    box(0,1.4,19.985,5.8,.58,.14,trim,.07);
    acCases.push({group,key,rooms,flap,vanes,light,open:+!!airState[key]});
  }
- // Low headers in the cutaway support the units over the two doorways.
+ // Short sections of the partition support the units above the cutaway.
  // The walkthrough already has full-height lintels and a full shelf backing.
  const panel=(x,y,z,w,h,d,color)=>{
    const m=new THREE.Mesh(new RoundedBoxGeometry(w,h,d,1,.65),plastic(color));
@@ -11946,7 +12003,8 @@ function setupAirUnits(){
  };
  acCases[0].header=panel(404,95,341.5,10,25,95,plaster);
  acCases[1].header=panel(680,173,293,4,50,186,'#514853');
- acCases[2].header=panel(747,95,517,90,25,10,plaster);
+ acCases[0].wall=panel(688.5,69.5,473,10.95,139,97,plaster);
+ acCases[2].header=panel(688.5,109,348,10.95,56,85,plaster);
  acCases[3].header=panel(966,93.5,446,10,19,81,plaster);
  acCases[0].study=[295,388].map(z=>panel(404,41,z,14,82,4,'#ba926f'));
  updateAirUnits(performance.now())
@@ -11963,7 +12021,7 @@ function updateAirUnits(t){
      group.position.set(x,full?y:low,z);group.rotation.y=rotation;
      group.scale.set(w/acMounts[key][4],key==='A'?27/26:1,1);
      group.visible=shown;
-     for(const m of u.vanes)m.rotation.y=({A:-.78,E:1.0,B:0,C:.2,D:0})[location];
+     for(const m of u.vanes)m.rotation.y=({A:.39,E:1.0,B:0,C:-.23,D:0})[location];
      u.location=location;u.full=full;
      renderer.shadowMap.needsUpdate=true
    }
@@ -11982,6 +12040,7 @@ function updateAirUnits(t){
  }
  const [a,b,c,d]=acCases;
  a.header.visible=!full&&a.group.visible&&airState.fallback;
+ a.wall.visible=!full&&a.group.visible&&!airState.fallback;
  b.header.visible=!full&&b.group.visible;
  c.header.visible=!full&&c.group.visible;
  d.header.visible=!full&&d.group.visible;
@@ -12159,48 +12218,103 @@ function updateKitchenAir(t){
  return !!turning||k.yardSlide!==yardTarget
 }
 
-// Plan coordinates follow the wall faces of the built model. Each run represents
-// removable boxing, with separate insulated pairs inside. No assumed core holes.
-// Stay on the Bedroom 2 wall across the master doorway, turning once toward D.
-const passageZ=528;
-const pipePaths={
- study:[[673,374],[673,passageZ]],hall:[[673,passageZ],[978,passageZ],[978,485]],
- C:[[770,501],[770,passageZ]],A:[[acMounts.A[0],381],[673,381]],B:[[664,374],[673,374]],D:[[991,485],[978,485]],
- E:[[391,346],[415,346],[415,381],[673,381]]
-};
+// Revision 03. Positions are model coordinates. The crossings, bend clearances
+// and ledge are a proposal, not surveyed openings or a fabrication drawing.
+const acRun={west:702,storage:497,east:980,stop:630,high:242.5,cut:151};
 const pipeBoxes=[];
+let airExposed=false;
+
+// Round a run at its bends in the plane of the two adjoining legs.
+function airBends(points,radius=16){
+ const q=points.map(p=>new THREE.Vector3(...p)),out=[q[0]];
+ for(let i=1;i<q.length-1;i++){
+   const a=q[i-1],b=q[i],c=q[i+1],r=Math.min(radius,a.distanceTo(b)*.46,c.distanceTo(b)*.46);
+   const u=a.clone().sub(b).normalize().multiplyScalar(r).add(b);
+   const v=c.clone().sub(b).normalize().multiplyScalar(r).add(b);
+   out.push(...new THREE.QuadraticBezierCurve3(u,b,v).getPoints(10))
+ }
+ out.push(q.at(-1));return out
+}
+
 function setupAirPipes(){
- const finish=material('#f6f2e9'),joint=material('#e6ded1');
- for(const [id,path] of Object.entries(pipePaths)){
-   const g=new THREE.Group();g.name='Service cover · '+id;scene.add(g);
-   function add(x,z,w,d,h,m,y=0){
-     const mesh=new THREE.Mesh(new RoundedBoxGeometry(w,h,d,1,.55),m);
-     mesh.position.set(x,y,z);mesh.castShadow=mesh.receiveShadow=true;
-     g.add(mesh)
+ const {west:x,storage:z,east:end,stop}=acRun;
+ const finish=material('#f9f6ed'),joint=material('#e6ded1');
+ function section(name,full,exposed=false,location=''){
+   const g=new THREE.Group();g.name=name;scene.add(g);
+   pipeBoxes.push({id:location,full,exposed,g});return g
+ }
+ function part(g,geo,m,x=0,y=0,z=0){
+   const mesh=new THREE.Mesh(geo,m);mesh.position.set(x,y,z);
+   mesh.castShadow=mesh.receiveShadow=true;g.add(mesh)
+ }
+ function block(g,p,w,h,d,m=finish){
+   part(g,new RoundedBoxGeometry(w,h,d,1,.56),m,...p)
+ }
+ // Sweep a rectangular removable cover around the two inside corners.
+ function cover(g,pts,w,h){
+   const path=airBends(pts);
+   const edge=s=>path.map((p,i)=>{
+     const v=path[Math.min(i+1,path.length-1)].clone().sub(path[Math.max(0,i-1)]).normalize();
+     return new THREE.Vector2(p.x+s*v.z,-p.z+s*v.x)
+   });
+   const profile=new THREE.Shape(edge(w/2).concat(edge(-w/2).reverse()));
+   const geo=new THREE.ExtrudeGeometry(profile,{depth:h-1,bevelThickness:.5,bevelSize:.5,bevelSegments:2});
+   geo.rotateX(-Math.PI/2);part(g,geo,finish,0,pts[0][1]-h/2+.5,0)
+ }
+ function branch(g,points,w){
+   for(let i=1;i<points.length;i++){
+     const a=points[i-1],b=points[i];
+     block(g,b.map((n,j)=>(n+a[j])/2),...b.map((n,j)=>Math.abs(n-a[j])||w));
+     if(i<points.length-1)block(g,b,w+.7,w+.7,w+.7,joint)
    }
-   const w=id==='hall'?11.6:8.7,h=id==='hall'?9.2:7.6;
-   for(let i=1;i<path.length;i++){
-     const [x,z]=path[i-1],[a,b]=path[i],length=Math.hypot(a-x,b-z);
-     add((x+a)/2,(z+b)/2,a===x?w:length,b===z?w:length,h,finish);
-     if(i<path.length-1)add(a,b,w+1.6,w+1.6,h+.95,joint);
-     for(let j=104;j<length-24;j+=104)
-       add(x+(a-x)*j/length,z+(b-z)*j/length,a===x?w+.65:2,a===x?2:w+.65,h+.65,finish)
+ }
+ const insulation=['#7caa61','#41785d','#a4c567','#367c7b'].map(c=>material(c));
+ function pair(g,points,slot){
+   // Each circuit has a liquid and suction line. The different jacket colours
+   // help trace them in inspection mode. Never merge the four circuits.
+   for(const side of [-1,1]){
+     const path=new THREE.CurvePath();
+     const ceiling=points.at(-1)[1];
+     const pts=airBends(points).map(p=>{
+       // Stagger the pairs inside the common cover so all three can be
+       // inspected from the wardrobe front.
+       const rise=THREE.MathUtils.smoothstep(p.y,ceiling-7,ceiling);
+       p.y+=side*1.48+rise*[-2.35,0,2.35,0][slot];return p
+     });
+     for(let i=1;i<pts.length;i++)path.add(new THREE.LineCurve3(pts[i-1],pts[i]));
+     part(g,new THREE.TubeGeometry(path,Math.ceil(path.getLength()/1.7),side>0?1.08:1.33,9,false),insulation[slot])
    }
-   // The branch turns down on the study side, then enters the back of A
-   // below the cove. In the cutaway the passage cover is below the niche.
-   if(id==='A'){
-     const [x,y,z,,,low]=acMounts.A,back=path[0][1];
-     for(const full of [true,false]){
-       const offset=full?y-244.4:low-108;
-       const start=g.children.length;
-       add(x,back,w,w,Math.abs(offset),finish,offset/2);
-       add(x,back,w+1.6,w+1.6,h+.95,joint,offset);
-       add(x,(z+back)/2,w,z-back+.5,h,finish,offset);
-       for(const m of g.children.slice(start))m.userData.fullCover=full
-     }
-     add(x,back,w+1.6,w+1.6,h+.95,joint)
+ }
+ for(const full of [true,false]){
+   const y=full?acRun.high:acRun.cut;
+   const port=k=>acMounts[k][full?1:5];
+   const shell=section('Bedroom 2 · removable cover',full);
+   const tubes=section('D · independent pairs',full,true);
+   const main=[[x,y,392],[x,y,z],[end,y,z],[end,y,stop]];
+   cover(shell,main,14.8,10.6);
+   for(const a of [785,812,928])block(shell,[a,y,z],1.45,12.35,16.6,joint);
+   for(const b of [531,594])block(shell,[end,y,b],16.6,12.35,1.45,joint);
+   // B and C leave from staggered ends of their cases. Keep the two
+   // service exits distinct and the upper air intakes unobstructed.
+   const B=[[669,port('B'),373.5],[669,port('B'),381],[699,port('B'),381],[699,port('B'),395],[699,y,395]];
+   const C=[[706,port('C'),386.5],[706,port('C'),396],[706,y,396]];
+   branch(shell,B,6.3);branch(shell,C,6.3);
+   const onward=(dx,dz)=>[[end+dx,y,z+dz],[end+dx,y,stop]];
+   pair(tubes,[...B,[699,y,z],...onward(-1.75,0)],1);
+   pair(tubes,[...C,[706,y,z-3.5],...onward(1.75,-3.5)],2);
+   // D's own pair joins on the outside of the turn, clear of the backplate.
+   const D=[[985.25,port('D'),484.5],[985.25,port('D'),501],[985.25,y,501],[985.25,y,523]];
+   branch(shell,D,6.3);
+   pair(tubes,[...D.slice(0,-1),[985.25,y,stop]],3);
+   // A feeds straight through the return at the settee. The older study
+   // entrance location is available only when explicitly comparing layouts.
+   for(const alt of [false,true]){
+     const k=alt?'E':'A',h=port(k);
+     const feed=alt?[[395,h,346],[415,h,346],[415,h,381],[415,y,381],[696,y,381],[696,y,z+3.5]]:
+       [[681,h,z+3.5],[699,h,z+3.5],[699,y,z+3.5]];
+     branch(section(k+' · service entry',full,false,k),feed,6.8);
+     pair(section(k+' · independent pair',full,true,k),[...feed,...onward(-5.25,3.5)],0)
    }
-   pipeBoxes.push({id,g})
  }
  // A preview of the possible ledge, visible only when reviewing the plan.
  // Its position is deliberately provisional, as is the last length of pipe.
@@ -12224,17 +12338,15 @@ function setupAirPipes(){
  pipeBoxes.push({id:'outside',g})
 }
 function updateAirPipes(){
- const full=walking||inVR,review=airOpen&&!full&&!airPlanActive()&&airPage==='ac';
- for(const {id,g} of pipeBoxes){
+ const full=walking||inVR,inspect=airOpen&&!inVR&&airPage==='ac'&&!airPlanActive();
+ const review=inspect&&!full,expose=inspect&&airExposed;
+ let changed=false;
+ for(const {id,g,full:tall,exposed} of pipeBoxes){
    const visible=id==='outside'?review&&airLayers.link:
-     (full||review&&airLayers.pipe)&&(id!=='E'||airState.fallback)&&(id!=='A'||!airState.fallback);
-   const y=id==='outside'?0:full?244.4:108;
-   if(g.visible!==visible||g.position.y!==y){
-     g.visible=visible;g.position.y=y;
-     if(id==='A')for(const m of g.children)if(m.userData.fullCover!==undefined)m.visible=m.userData.fullCover===full;
-     renderer.shadowMap.needsUpdate=true
-   }
+     (full||review&&airLayers.pipe)&&full===tall&&exposed===expose&&(!id||id===airLocation('A'));
+   if(g.visible!==visible){g.visible=visible;changed=true}
  }
+ if(changed)renderer.shadowMap.needsUpdate=true
 }
 
 // Project overlay points with the scene camera. Rotation, zoom and dragging
@@ -12252,7 +12364,7 @@ function poseAirPlan(){
  camera.updateProjectionMatrix();camera.updateMatrixWorld();
  $('zoom').textContent=Math.round(100*zoom)+'%'
 }
-const airColors={pipe:'#205bb8',supply:'#077967',drain:'#b24b26',link:'#795a8e',fresh:'#205bb8',hood:'#b24b26'};
+const airColors={pipe:'#50842a',supply:'#00635c',drain:'#1e5da3',link:'#795a8e',fresh:'#205bb8',hood:'#b24b26'};
 function projectAirDrawing(){
  const plan=airPlanActive(),kitchen=airPage==='kitchen',tiny=W<580;
  const cache=[W,H,camera.left,camera.right,camera.top,camera.bottom,angle,airTurn,airPage,plan].join('/');
@@ -12295,66 +12407,81 @@ function projectAirDrawing(){
  function pin(key,p){
    const ac=airACKeys.includes(key),k=airLocation(key),mark=ac?k:1+airCookingKeys.indexOf(key);
    const el=tag(key,mark,p,'airPoint mark-'+k,()=>toggleAirDevice(key),airLabel(key));
-   el.setAttribute('aria-pressed',!!airState[key])
+   el.setAttribute('aria-pressed',!!airState[key]);return el
  }
  host.style.setProperty('--pin',2*radius+'px');
  let art='';
  if(!kitchen){
-   const alt=airState.fallback;
-   const [ax,,az,,,ay]=acMounts.A,aboveSettee=[ax,az+10,ay];
-   const outdoorJunction=[954,passageZ];
-   if(airLayers.pipe){
-     for(const [id,path] of Object.entries(pipePaths)){
-       if(id===(alt?'A':'E'))continue;
-       // Extend the schematic to each marker. The 3D cover stops at the casing.
-       if(id==='A'){
-         art+=line([aboveSettee,[ax,path[0][1],ay],...path.map(([x,z])=>[x,z,110])],'pipe');
-         continue
-       }
-       const entry={B:[664,336],C:[770,483],D:[991,447]}[id];
-       const route=plan&&entry?[entry,...path]:path;
-       art+=line(route.map(([x,z])=>[x,z,110]),'pipe')
-     }
-     if(plan)for(const p of [pipePaths.hall[0],pipePaths.C.at(-1),outdoorJunction])art+=dot(...p,'pipe')
+   const alt=airState.fallback,{west:x,storage:z,east:end,stop,cut:y}=acRun;
+   const pos={A:alt?[389,347,98]:[673,475.5,124],B:[668,335,185],C:[704,348,122],D:[981,446,92]};
+   const rounded=points=>airBends(points.map(([x,z])=>[x,y,z])).map(p=>[p.x,p.z,p.y]);
+   if(airLayers.pipe&&(plan||!airExposed)){
+     // A, B and C share a cover above the storage. D keeps its own exit.
+     art+=line(rounded([[668,348],[x,348],[x,z]]),'pipe');
+     art+=line(rounded(alt?[[389,347],[415,347],[415,381],[696,381],[696,z],[end,z],[end,stop]]:
+       [[673,475],[673,z],[end,z],[end,stop]]),'pipe');
+     art+=line([[end,465,y],[end,514,y]],'pipe')
    }
    if(plan&&airLayers.drain){
-     // These are destinations in the two bathrooms, not surveyed floor traps.
-     const routes=[[[657,356],[657,552],[792,552],[792,698]],
-       [[788,501],[788,552],[792,552]],[[994,462],[994,698]],
-       alt?[[390,360],[423,360],[423,370],[657,370]]:[[ax+13,az+8],[ax+13,397],[657,397]]];
+     // Dashed runs show separate gravity drains and the intended rooms only.
+     const routes=[[[665,353],[665,397],[720,397]],[[720,352],[720,512]],
+       alt?[[390,365],[425,365],[425,397],[665,397],[720,397]]:[[675,477],[675,512],[720,512]],
+       [[720,512],[861,512],[861,649],[780,649],[780,700]],
+       [[997,456],[997,623],[1013,623],[1013,700]]];
      for(const r of routes)art+=line(r,'drain');
-     for(const x of [792,994])art+=dot(x,698,'drain');
-     tag('common',alt?'E · B · C':'A · B · C',[792,753],'airBath');
-     tag('suite','D',[994,753],'airBath');
+     for(const x of [780,1013])art+=dot(x,700,'drain');
+     tag('common',alt?'E + B + C':'A + B + C',[780,752],'airBath');
+     tag('suite','D',[1013,752],'airBath')
    }
    if(airLayers.link){
-     art+=line([[...outdoorJunction,110],[outdoorJunction[0],862,78],[980,862,78]],'link');
-     tag('ledge',tiny?'Outdoor unit?':'Outdoor unit · verify ledge',[990,plan?910:960,45],'airLedge')
+     art+=line([[end,stop,y],[end,862,78],[1008,862,78]],'link');
+     tag('ledge',tiny?'Outdoor unit?':'Outdoor unit · verify ledge',[995,plan?915:960,45],'airLedge')
    }
    if(airLayers.supply){
      const arrows=alt?
        [[[373,364,95],[199,515,42]],[[391,386,95],[435,605,42]]]:
-       [[[ax-26,az+21,ay-7],[285,535,46]],[[ax-6,az+37,ay-7],[471,627,42]]];
+       [[[649,479,118],[273,537,43]],[[650,497,118],[474,625,43]]];
      if(airState.A)for(const path of arrows)art+=line(path,'supply',true);
-     if(airState.B)art+=line([[628,335,186],[467,335,86]],'supply',true);
-     if(airState.C)art+=line([[743,449,93],[708,253,58]],'supply',true);
-     if(airState.D)art+=line([[1021,447,70],[1189,447,61]],'supply',true)
+     if(airState.B)art+=line([[640,335,178],[471,335,90]],'supply',true);
+     if(airState.C)art+=line([[730,353,114],[910,393,59]],'supply',true);
+     if(airState.D)art+=line([[1007,446,85],[1189,446,61]],'supply',true)
    }
    if(plan){
-     for(const [id,label,x,z] of [['living','Living',224,346],['study','Study',525,169],['commonBed','Bedroom 2',827,169],
+     for(const [id,label,xx,zz] of [['living','Living',224,346],['study','Study',525,169],['commonBed','Bedroom 2',827,169],
       ['master','Main bedroom',1104,169],['dining','Dining',463,716],['kitchen','Kitchen',635,926]]){
-       tag(id,label,[x,z],'airRoom')
+       tag(id,label,[xx,zz],'airRoom')
      }
      if(!tiny&&scale>.45){
-       tag('bath1','Common bath',[806,803],'airRoom');
-       tag('bath2','En suite',[1032,803],'airRoom')
+       for(const [id,label,xx,zz] of [['bath1','Common bath',806,803],['bath2','En suite',1032,803],['store','Storage',872,467],['settee','Settee',508,450]]){
+         tag(id,label,[xx,zz],'airRoom')
+       }
      }
    }
-   pin('A',alt?[389,347,100]:aboveSettee);
-   pin('B',[659,335,185]);pin('C',[754,483,100]);pin('D',[987,446,74]);
-   if(plan){
-     const e=tag('alt',alt?'A':'E',alt?aboveSettee:[389,347],'airPoint alternative',setAirFallback,alt?'Restore A above the settee niche':'Try E above the study entrance');
-     e.setAttribute('aria-pressed',false)
+   // B and C are mounted back to back. Keep every power target distinct,
+   // even when the projection puts two units on top of each other.
+   const markers=airACKeys.map(key=>{
+     const p=pos[key],a=screen(...p),button=pin(key,p);
+     if(plan){
+       const [sx,sy]=a,w=acMounts[airLocation(key)][4]*scale,h=20*scale;
+       const color=key==='A'?(alt?'#795a8e':'#204fab'):'#00635c';
+       art+='<rect x="'+(-h/2)+'" y="'+(-w/2)+'" width="'+h+'" height="'+w+'" rx="3" transform="translate('+sx+' '+sy+') rotate('+(90*airTurn)+')" fill="'+(airState[key]?color:'#afa99c')+'" stroke="#fff" stroke-width="1.6"/>'
+     }
+     return {button,a,pt:[...a]}
+   });
+   const minGap=radius*2+7;
+   for(let pass=0;pass<6;pass++)for(let i=0;i<markers.length;i++){
+     const p=markers[i].pt;
+     for(let j=0;j<i;j++){
+       const q=markers[j].pt,dx=p[0]-q[0],dy=p[1]-q[1],d=Math.hypot(dx,dy);
+       if(d>=minGap)continue;
+       const shift=(minGap-d)/2,ux=d?dx/d:1,uy=d?dy/d:0;
+       p[0]+=shift*ux;p[1]+=shift*uy;q[0]-=shift*ux;q[1]-=shift*uy
+     }
+   }
+   for(const {button,a,pt} of markers){
+     if(Math.hypot(a[0]-pt[0],a[1]-pt[1])>radius)
+       art+='<path d="M'+a.join(',')+' L'+pt.join(',')+'" stroke="#315850" stroke-width="2"/>';
+     button.style.left=pt[0]+'px';button.style.top=pt[1]+'px'
    }
  }else{
    if(plan){
@@ -12381,10 +12508,12 @@ function projectAirDrawing(){
 const airDefaults={A:true,B:true,C:true,D:true,fallback:false,fan:0,hood:false,yard:false,aim:24};
 const airState={...airDefaults},airLayers={supply:true,pipe:true,drain:true,link:true};
 const airSpecs={
- A:['Living & dining','Above the settee niche',[379,580,541,433,146,12,69]],
- B:['Study','Right wall, behind chair',[465,329,658,335,149,15,66]],
- C:['Bedroom 2','Towards the window',[753,331,747,492,149,19,70]],
- D:['Main bedroom','Across the dressing aisle',[1171,432,991,446,149,16,68]],
+ A:['Living & dining','Beside the settee, facing sofa',[486,563,669,475,148,17,69]],
+ B:['Study','Study side of shared wall',[465,329,658,335,149,15,66]],
+ C:['Bedroom 2','Opposite B, across the room',[868,423,707,348,147,20,72]],
+ D:['Main bedroom','Above the dressing aisle',[1150,433,989,460,149,20,68]],
+ turn:['Turn at D','',[1056,545,980,491,160,36,63]],
+ storage:['Above storage','',[790,421,879,497,233,4,46]],
  E:['Living & dining','Above the study entrance',[230,360,379,347,149,19,68]],
  hood:['Cooker hood','Recirculating · over hob',[582,883,694,1006,142,-3,77]],
  fan:['Prep fan','Dry counter',[570,944,689,845,144,14,73]],
@@ -12424,7 +12553,7 @@ function kitchenPreset(name){
  refreshAir()
 }
 function resetAir(){
- Object.assign(airState,airDefaults);airRoutine='';
+ Object.assign(airState,airDefaults);airRoutine='';airExposed=false;
  for(const key in airLayers)airLayers[key]=true;
  refreshAir()
 }
@@ -12453,9 +12582,19 @@ function refreshAir(){
    inspect.title='View '+spec[0];inspect.setAttribute('aria-label',inspect.title);
    row.dataset.mark=mark
  }
- const text=airPlanActive()?'Each unit has its own pipes. A, B and C drain to the common bath. D drains to the en suite. Confirm the ledge and sleeve on site.':
-   walking?'Tap a unit to switch it on or off. Select an eye to inspect a different wall.':'Unit A connects through the study to the passage above the doors. Use Plan to trace the drain lines and unconfirmed ledge connection.';
- $('airExplain').textContent=airState.fallback?'E moves the living room unit from the settee niche to the study entrance. Check access and width above the door.':text;
+ const detail=walking&&airDetail==='turn';
+ const storageView=walking&&airDetail==='storage';
+ $('inspect-turn').setAttribute('aria-pressed',detail);
+ $('inspect-storage').setAttribute('aria-pressed',storageView);
+ $('airCover').setAttribute('aria-pressed',airExposed&&!airPlanActive());
+ $('airCover').textContent=airExposed&&!airPlanActive()?'Refit cover':'Lift cover';
+ if(airState.fallback)$('airCompare').open=true;
+ const text=airPlanActive()?'A, B and C run above the Bedroom 2 wardrobe and turn beside D. Their drains go to the common bath. D drains to the en suite.':
+   storageView?'Elevated view above the wardrobe. A, B and C each have their own insulated pair under one removable cover.':
+   detail?'D’s pipe pair joins the other three beside the unit. The route beyond the en suite still needs a site check.':
+   airExposed?'Each colour traces one insulated pair. The three pairs above the wardrobe turn together beside D.':
+   walking?'Tap a unit to switch it on or off. Use the eye buttons to inspect each wall.':'The removable cover runs above the Bedroom 2 wardrobe. Select Lift cover to trace the four pipe pairs.';
+ $('airExplain').textContent=airState.fallback?'Comparing the study entrance at E. Switch it off under Compare to return to the settee end at A.':text;
  for(const b of $('airLayers').children){
    b.setAttribute('aria-pressed',airLayers[b.dataset.layer]);
    b.hidden=!airPlan&&b.dataset.layer==='drain'
@@ -12515,7 +12654,14 @@ function inspectAir(key){
  }
  if(document.body.classList.contains('wide'))$('expandView').click();
  airPage=airCookingKeys.includes(key)?'kitchen':'ac';
- airDetail=key;station(airSpecs[k][2]);refreshAir()
+ airDetail=key;station(airSpecs[k][2]);refreshAir();
+ if(key==='turn'||key==='storage'){
+   $('turnDiagram').open=true;
+   // Preserve complete rows at the top of the panel on larger displays.
+   const panel=$('airScroll'),limit=panel.scrollHeight-panel.clientHeight;
+   const anchors=[...$('airRooms').children,$('pipeControls')];
+   panel.scrollTop=Math.max(0,...anchors.map(e=>e.offsetTop-panel.offsetTop-6).filter(v=>v<=limit))
+ }else if(airPage==='ac')$('airScroll').scrollTop=0
 }
 function changeAirPage(page){
  if(page===airPage)return;
@@ -12536,14 +12682,17 @@ function setAirFallback(){
  refreshAir()
 }
 function visitAirLink(route){
- const hit=/^#(walkthrough\/)?(aircon|kitchen-airflow)(?:\/(A|B|C|D|E|hood|fan|yard|prep|cook|after|3d))?$/i.exec(route);
+ const hit=/^#(walkthrough\/)?(aircon|kitchen-airflow)(?:\/(A|B|C|D|E|storage|turn|hood|fan|yard|prep|cook|after|3d))?$/i.exec(route);
  if(!hit)return false;
  const [,inside,page,raw='']=hit,detail=raw.length===1?raw.toUpperCase():raw.toLowerCase(),kitchen=page.toLowerCase()==='kitchen-airflow';
  if(walking&&!inside)exitWalk();
  if(!airOpen)setAirPanel(true);
  airPage=kitchen?'kitchen':'ac';
- if(detail==='E'||detail==='A')airState.fallback=detail==='E';
+ if(!kitchen&&(detail==='E'||detail==='A'||!detail))airState.fallback=detail==='E';
  if(['prep','cook','after'].includes(detail))kitchenPreset(detail);
+ if(!kitchen&&(detail==='turn'||detail==='storage')){
+   airExposed=true;airLayers.pipe=true;inspectAir(detail);return true
+ }
  if(inside)inspectAir(detail==='E'?'A':Object.hasOwn(airSpecs,detail)?detail:kitchen?'fan':'A');
  else changeAirMode(detail==='3d'?'3d':'plan');
  return true
@@ -12588,7 +12737,12 @@ function setupAir(){
    refreshAir()
  };
  $('airFallback').onclick=setAirFallback;
- for(const b of $('airLayers').children)b.onclick=()=>{const k=b.dataset.layer;airLayers[k]=!airLayers[k];refreshAir()};
+ for(const k of ['turn','storage'])$('inspect-'+k).onclick=()=>inspectAir(k);
+ $('airCover').onclick=()=>{
+   airExposed=airPlanActive()||!airExposed;airLayers.pipe=true;
+   if(airPlanActive())inspectAir('turn');else refreshAir()
+ };
+ for(const b of $('airLayers').children)b.onclick=()=>{const k=b.dataset.layer;airLayers[k]=!airLayers[k];if(k==='pipe'&&!airLayers.pipe)airExposed=false;refreshAir()};
  for(const b of $('airRoutines').children)b.onclick=()=>kitchenPreset(b.dataset.mode);
  $('airStop').onclick=()=>kitchenPreset('');
  $('fanAim').oninput=e=>{airState.aim=+e.target.value;refreshAir()};
