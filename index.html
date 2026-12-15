@@ -6261,9 +6261,10 @@ function packMasterBed(){
 // partition, so width runs along Z and head-to-foot length runs along X.
 const mainBedPlan={head:975,near:205,width:210*.96,length:200*.96};
 const bedBounds=[mainBedPlan.head,mainBedPlan.near,mainBedPlan.head+mainBedPlan.length,mainBedPlan.near+mainBedPlan.width];
+const mainBedCenterZ=(bedBounds[1]+bedBounds[3])/2;
 let poseMasterBed;
 function buildMasterBed(linen,brass,goldLight,milkLight){
- const [head,near,foot,far]=bedBounds,mid=(near+far)/2,span=far-near;
+ const [head,near,foot,far]=bedBounds,mid=mainBedCenterZ,span=far-near;
  const board=head+12*.96,inFoot=foot-7*.96,rim=7*.96;
  const railTop=42*.96,storageFloor=11.8,deckY=storageFloor+20*.96;
  const upholstery=item('Main bedroom','Woosa bed','bed','#c7ad90');
@@ -6495,7 +6496,7 @@ const nicheY=y=>89+(y-56)*1.37;
 // project another 7 units beyond the 70 cm central work surface.
 const studyDeskDepth=70*96/100,studyDeskFront=198.5+studyDeskDepth;
 const studyChairZ=studyDeskFront+25.5,studyFootprints=[];
-let placeSettee;
+let placeSettee,mainTVScreen;
 {
   const honey = '#d2a379', walnut = '#845a40', shell = '#fff7ed', brass = '#c69c60';
   const ink = '#26232b', steel = '#43404a', whiteOak = '#e2bf96';
@@ -6874,10 +6875,10 @@ let placeSettee;
     c.transform(1,0,-.52,1,0,0);
     c.fillStyle='#c6def51c'; c.fillRect(92,0,41,130); c.fillRect(142,0,10,130);
   })});
-  box(1248,65,280,5,35,52,ink);
-  box(1244,73,280,7,69,119,television,3);
-  box(1240,73,280,1.3,61,111,glass,.6);
-  ball(1239.5,41,280,1,1,1,'#f6d3a1');
+  box(1248,65,mainBedCenterZ,5,35,52,ink);
+  box(1244,73,mainBedCenterZ,7,69,119,television,3);
+  mainTVScreen=box(1240,73,mainBedCenterZ,1.3,61,111,glass,.6);
+  ball(1239.5,41,mainBedCenterZ,1,1,1,'#f6d3a1');
 
   const wardrobe=item('Main bedroom','Corner wardrobe','cabinet','#f1dec7');
   // L-shaped wardrobe with cream flush fronts, paired reveals and curved ash ends.
@@ -10013,6 +10014,7 @@ const stations=[
 const bedroomApproach=[747,597,747,250];
 // Close views of the entry and living-room built-ins, alongside the photo angles.
 const details={
+ 'bed-tv':['Main bedroom TV',12,[1040,mainBedCenterZ,mainTVScreen.position.x,mainBedCenterZ,120,0,62]],
  'sofa':['Living room sofa',0,[338,586,201,452,132,-23,66]],
  'dining-table':['Dining table',8,[323,514,462,671,151,-22,76]],
  'settee-storage':['Settee storage',0,[377,563,511,447,126,-26,71]],
@@ -12423,7 +12425,7 @@ function makeMirrors(){
  const pane=walkEntryGlass.geometry.parameters;
  add(walkEntryGlass,new V(-1,0,0),pane.width,pane.height,0);
  const parts=name=>pieces.find(o=>o.name===name).group.children;
- add(parts('Wall TV').find(m=>m.position.x===1240),new V(-1,0,0),111,61,.65,true);
+ add(mainTVScreen,new V(-1,0,0),111,61,.65,true);
  add(parts('Frame TV').find(m=>m.userData.display==='tv'),new V(0,0,-1),132,74,0,true);
  for(const sign of [-1,1]){
    const disc=parts('Dressing table').find(m=>m.position.z===477+sign*1.5);
@@ -12974,7 +12976,7 @@ function makeVRModel(real=false){
 // Read the actual animated parts so a change of upholstery or rendering
 // quality never changes where the visitor sits.
 const vrDiningParts=pieces.find(o=>o.name==='Dining chairs').group.children;
-const vrBedPillow=masterBed.group.children.find(m=>m.userData.woosaPillow&&m.position.z>(bedBounds[1]+bedBounds[3])/2);
+const vrBedPillow=masterBed.group.children.find(m=>m.userData.woosaPillow&&m.position.z>mainBedCenterZ);
 function vrSeatFor(m){
  const d=m.userData,o=d.part;
  if(!o||d.contact||!m.visible)return null;
@@ -13011,7 +13013,7 @@ function vrSeatInfo(key){
    const p=vrBedPillow.position,a=vrBedPillow.rotation.z;
    const x=p.x-25*Math.sin(a),y=p.y+25*Math.cos(a),z=p.z;
    return {type:'lie',name:'Woosa bed',title:'Lie on bed',room:'Main bedroom',x,y,z,
-     yaw:Math.atan2(1240-x,z-280),pitch:(22-20*mattressPose[0])*rad}
+     yaw:Math.atan2(mainTVScreen.position.x-x,z-mainTVScreen.position.z),pitch:(22-20*mattressPose[0])*rad}
  }
  if(key==='guest'&&bedroomMode==='guest'){
    return {type:'lie',name:'Guest bed',title:'Lie on guest bed',room:'Bedroom 2',
