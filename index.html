@@ -761,6 +761,12 @@ body:not(.walking) #bathGuide,.walking #bathGuide:not([hidden])~#gallery{display
  #hostControl button{font-size:12px;min-height:28px}
  #hostNote{font-size:11px}
 }
+/* Plan silhouettes show the chaise on the same side as in the room. */
+#hostControl[data-key=sofa] button{gap:7px;min-height:36px}
+@media(max-width:800px) and (orientation:portrait),(max-width:710px){
+ #hostControl[data-key=sofa] button{gap:4px;min-height:32px;white-space:nowrap}
+ #hostControl[data-key=sofa] button svg{display:none}
+}
 
 #vrLaunch{
   width:min(438px,calc(100vw - 28px));max-width:none;max-height:calc(100dvh - 28px);
@@ -5719,7 +5725,11 @@ box(549,39,387,275,80,3,studyTone,.5);
 const roomShell=structure.children.slice();
 
 const diningBounds=[400,638,533,791];
-let placeDining;
+// 96 drawing units per metre. Keep the case against the same wall and
+// extend only the lamp-side seat, leaving the aisle beside the settee open.
+const sofaBounds=[97.5,399,317.5,483.5],chaiseFront=540;
+const chaiseBounds=[114,483,177,483],chaiseCushion=[];
+let placeDining,placeSofa;
 // Living and dining area. Coordinates follow the source drawing's X and Z axes.
 {
   const tau = 2*Math.PI, bronze='#bd8d56', oak='#c68e5f';
@@ -5771,7 +5781,8 @@ let placeDining;
   box(207.5,43,407,214,63,13,sofa,5);
   for(const x of [106,309]) box(x,35,444,17,50,79,sofa,8);
   for(const x of [145.5,207.5,269.5]) {
-    box(x,35,453.5,61.7,18,59,sofa,7.8);
+    const seat=box(x,35,453.5,61.7,18,59,sofa,7.8);
+    if(x===145.5)chaiseCushion.push(seat);
     box(x,59.5,418,61.7,47,25,sofa,11).rotation.x=-.15;
   }
   for(const [x,y,z,c,size,tilt,twist] of [
@@ -5811,10 +5822,37 @@ let placeDining;
     segment([x,y,z],[x+rand()*2-1,4.3,z+3+2*rand()],.65,'#dfc69e');
   }
 
+  // A continuous lounger cushion above a matching upholstered base. The
+  // foot of the lamp tucks below the rail, outside the path of the legs.
+  const chaiseBase=box(145.5,18,510,61.5,16.8,59,sofa,4.5);
+  const chaiseFeet=[128,163].map(x=>cyl(x,7.7,529,3.5,2.4,9.4,'#96603b',12));
+  const shade=surface(128,128,c=>{
+    c.shadowColor='rgba(61,35,18,.5)';c.shadowBlur=17;
+    c.fillStyle='rgba(61,35,18,.3)';c.fillRect(19,20,90,88)
+  });
+  const chaiseShade=horizontal(145.5,3.51,510,83,86,
+    new THREE.MeshBasicMaterial({map:shade,transparent:true,depthWrite:false}));
+  chaiseShade.userData.contact=true;chaiseShade.raycast=()=>{};
+  const extension=[chaiseBase,...chaiseFeet,chaiseShade];
+  for(const m of extension)m.userData.chaise=true;
+  placeSofa=t=>{
+    const reach=(chaiseFront-chaiseBounds[1])*t;
+    for(const m of chaiseCushion){
+      m.scale.z=1+reach/59;
+      m.position.z=453.5+reach/2
+    }
+    for(const m of extension)m.visible=t>0;
+    chaiseBase.scale.z=(reach+2)/59;chaiseBase.position.z=481.5+reach/2;
+    for(const foot of chaiseFeet)foot.position.z=472+reach;
+    chaiseShade.position.z=481.5+reach/2;chaiseShade.scale.y=t||1;
+    chaiseBounds[3]=chaiseBounds[1]+reach
+  };
+  placeSofa(0);
+
   const rug=item('Living room','Round rug','rug','#dfc7ab');
   rug.map=woven(512,true);rug.roughness=1;
   cyl(206,1.6,513,97.5,98,3.2,rug,80);
-  // The lamp sits between the sofa arm and the side window.
+  // The reading lamp sits beside the wall-side seat.
   const lamp=item('Living room','Floor lamp','lamp','#504039');
   lamp.metalness=.21;lamp.roughness=.42;
   cyl(111,5,499,11.5,12,3.5,lamp);
@@ -7502,6 +7540,7 @@ const texture=surface(2800,2400,c=>{
  for(const obj of pieces){
  if(obj.name==='Dining table'||obj.name==='Dining chairs')continue; // Contact shadows travel with the legs.
  for(let m of obj.group.children){
+ if(m.userData.chaise)continue; // The chaise carries its own contact shadow.
  const bounds=new THREE.Box3().setFromObject(m),min=bounds.min,sz=bounds.getSize(new THREE.Vector3());
  if(min.y>39||sz.y<1||sz.x<3||sz.z<3||obj.icon==='rug')continue;
  ac.beginPath();ac.roundRect(min.x,min.z,sz.x,sz.z,Math.min(9,sz.x/2,sz.z/2));ac.fill()
@@ -8834,7 +8873,7 @@ function select(o){
  if(!focus&&!walking&&!comparing&&o.name==='Shoe cabinet')showRoom('Entry',1);
  if((o.variant||o===storagePiece)&&!focus&&!walking&&!comparing&&!lighting)showRoom('Bedroom');
  if(o===lowerBed&&!bedOpen&&!walking)setBedOpen(true);
- if(focus&&!belongs(o,focus))showRoom(o.room,o.room==='Kitchen'?2:0);
+ if(focus&&!belongs(o,focus))showRoom(o.room,o.room==='Kitchen'?2:o.name==='Sofa'?1:0);
  if(!comparing&&o.name==='Frame TV'&&Math.cos(goalAngle)>0)rotate(2);
  if(!comparing&&!walking&&o.name==='Corner wardrobe'){
    if(!focus)showRoom('Main bedroom',2);
@@ -8866,7 +8905,7 @@ function paint(obj,hex){
 $('picker').oninput=e=>paint(chosen,e.target.value);
 let timer;
 $('reset').onclick=()=>{
- setHosting('table',false);setHosting('settee',false);
+ setHosting('table',false);setHosting('settee',false);setHosting('sofa',false);
  for(const b of bathWindows)setExtractor(b,false);
  moveMasterBed(0,0,false);setAllBlinds(0);for(let o of pieces)paint(o,o.initial);slideStorage('closed');setShoes(false);frameArt('art');wardrobeView('closed');
  $('toast').textContent='Furniture, fans and blinds reset';$('toast').hidden=false;
@@ -9042,7 +9081,7 @@ for(let obj of pieces){
 }
 $('save').onclick=()=>{
  const a=document.createElement('a');
- const file=originalMarkup.replace(/<script type="application\/json" id="savedColors">[^<]*/,()=>'<script type="application/json" id="savedColors">'+JSON.stringify({extended:hosting.table.on,setteeOpen:hosting.settee.on,extractors:Object.fromEntries(bathWindows.map(b=>[b.key,b.on])),masterBed:bedState,blinds:blinds.map(b=>b.goal),shoesOpen:shoeOpen,realistic:photo.requested,ev:+$('exposure').value,colors:pieces.map(o=>o.hex),room2:{layout:bedroomMode,open:bedOpen,wardrobe:storageSide},display:frameMode,night,ceiling,wardrobe:wardrobeMode,lights:{levels,mood,accentHex}}));
+ const file=originalMarkup.replace(/<script type="application\/json" id="savedColors">[^<]*/,()=>'<script type="application/json" id="savedColors">'+JSON.stringify({lSofa:hosting.sofa.on,extended:hosting.table.on,setteeOpen:hosting.settee.on,extractors:Object.fromEntries(bathWindows.map(b=>[b.key,b.on])),masterBed:bedState,blinds:blinds.map(b=>b.goal),shoesOpen:shoeOpen,realistic:photo.requested,ev:+$('exposure').value,colors:pieces.map(o=>o.hex),room2:{layout:bedroomMode,open:bedOpen,wardrobe:storageSide},display:frameMode,night,ceiling,wardrobe:wardrobeMode,lights:{levels,mood,accentHex}}));
  const url=URL.createObjectURL(new Blob([file],{type:'text/html;charset=utf-8'}));
  a.href=url;a.download='Verandah-Kallang.html';a.click();setTimeout(()=>URL.revokeObjectURL(url),10000)
 };
@@ -9141,7 +9180,7 @@ $('art').onclick=()=>frameArt('art');$('tv').onclick=()=>frameArt('tv');
 for(const {el} of labels){
  const room=el.textContent==='Dining'?'Dining area':el.textContent==='Bedroom 2'?'Bedroom':el.textContent;
  el.title='View '+room.toLowerCase();
- el.onclick=()=>{if(room==='Entry')showEntry();else{showRoom(room,room==='Kitchen'||room.endsWith(' bath')?2:0);roomSubject(room)}}
+ el.onclick=()=>{if(room==='Entry')showEntry();else{showRoom(room,room==='Living room'?1:room==='Kitchen'||room.endsWith(' bath')?2:0);roomSubject(room)}}
 }
 
 // Full-height fittings for the interior camera. The cutaway retains its original proportions.
@@ -9940,7 +9979,7 @@ function buildInterior(){
  // Walls and furniture share the same palette, including any edits made before walking.
  interior.traverse(o=>{if(o.material?.isMeshStandardMaterial&&!o.userData.backdrop)o.material.onBeforeCompile=illumination});
  obstacles.push(...solid,
- [98,400,315,483],[103,627,302,665],[102,488,119,511],[399,390,682,474],
+ sofaBounds,chaiseBounds,[103,627,302,665],[99,487,123,511],[399,390,682,474],
  diningBounds,[625,630,680,850],[657,818,847,878],
  [430,817,510,1038],[510,974,841,1037],[236,665,321,695],[235,696,267,755],[234,841,264,921],
  ...studyFootprints.map(part=>{
@@ -9974,6 +10013,7 @@ const stations=[
 const bedroomApproach=[747,597,747,250];
 // Close views of the entry and living-room built-ins, alongside the photo angles.
 const details={
+ 'sofa':['Living room sofa',0,[338,586,201,452,132,-23,66]],
  'dining-table':['Dining table',8,[323,514,462,671,151,-22,76]],
  'settee-storage':['Settee storage',0,[377,563,511,447,126,-26,71]],
  'entry-mirror':['Entry mirror',7,[277,904,384,872,108,-2,107]],
@@ -10117,8 +10157,9 @@ function enterWalk(){
    room==='Main bedroom'&&chosen===masterWardrobe?13:Math.max(0,refs.findIndex(r=>r.room===room));
  compare(index);
  if(room&&!returnView.comparing&&stops[room])station(stops[room]);
- if(!returnView.comparing&&hostPart(chosen)&&(!room||belongs(chosen,room))){
-   const k=hostPart(chosen)==='table'?'dining-table':'settee-storage';
+ const selectedHost=hostPart(chosen);
+ if(!returnView.comparing&&selectedHost&&(!room||belongs(chosen,room))&&(selectedHost!=='sofa'||room)){
+   const k=selectedHost==='sofa'?'sofa':selectedHost==='table'?'dining-table':'settee-storage';
    compare(details[k][1]);station(details[k][2]);detailView=k
  }
  if(room==='Main bedroom'){
@@ -10247,7 +10288,7 @@ function updateDoors(dt){
 function walkFrame(t){
  const dt=lastTick?THREE.MathUtils.clamp((t-lastTick)/1000,0,.095):.02;lastTick=t;
  if(keys.size){advance(dt);request()}
- syncSeatChoices();followWalkSeat();if(!walkSeat)clearDiningSpace();
+ syncSeatChoices();followWalkSeat();if(!walkSeat)clearHostingSpace();
  updateDoors(dt);
  eye.aspect=W/H;
  eye.fov=THREE.MathUtils.clamp(2*Math.atan(Math.tan(lens*rad/2)*Math.pow(4/3/eye.aspect,.56))/rad,46,99);
@@ -10338,6 +10379,15 @@ function visitWalkLink(e){
    return
  }
  const key=route.match(/^#walkthrough\/([a-z-]+)$/)?.[1];
+ const sofaRoute=/^#(walkthrough\/)?(l-sofa|sofa)$/.exec(route);
+ if(sofaRoute){
+   if(lighting)setLighting(false);
+   if(walking&&!sofaRoute[1])exitWalk();
+   if(sofaRoute[1])visitDetail('sofa');
+   else {tabMode(false);showRoom('Living room',1);select(livingSofa)}
+   setHosting('sofa',sofaRoute[2]==='l-sofa',true);
+   return
+ }
  const host=/^#(walkthrough\/)?(hosting|settee)$/.exec(route);
  if(host){
    const table=host[2]==='hosting';
@@ -11107,18 +11157,23 @@ moveMasterBed(savedBed.back,savedBed.legs,savedBed.storage===true,true);
 // A shared state for the cutaway, walkthrough, saved flat and both renderers.
 const diningTable=pieces.find(o=>o.name==='Dining table');
 const storageSettee=pieces.find(o=>o.name==='Storage settee');
+const livingSofa=pieces.find(o=>o.name==='Sofa');
+const chaiseThumbnail="data:image/webp;base64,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";
 const hosting={
+ sofa:{piece:livingSofa,place:placeSofa,duration:540,options:['Straight','L-shaped'],
+    icons:['sofa','sofa'],actions:['Use L-shaped sofa','Use straight sofa']},
  table:{piece:diningTable,place:placeDining,duration:1700,options:['4 seats','8 seats'],
     icons:['unfold-horizontal','fold-horizontal'],actions:['Extend to 8','Return to 4']},
  settee:{piece:storageSettee,place:placeSettee,duration:810,options:['Closed','Open'],
     icons:['archive-restore','archive'],actions:['Open settee','Close settee']}
 };
 function hostPart(o){
- return o===diningTable||o?.name==='Dining chairs'?'table':o===storageSettee?'settee':''
+ return o===diningTable||o?.name==='Dining chairs'?'table':o===storageSettee?'settee':o===livingSofa?'sofa':''
 }
 function setHosting(key,on,instant=false){
  const state=hosting[key];
  state.on=!!on;
+ if(key==='sofa')livingSofa.img.src=on?chaiseThumbnail:thumbnails[livingSofa.id];
  const to=+state.on;
  if(reduced||instant||state.t===to){
    state.travel=null;state.place(state.t=to);
@@ -11133,7 +11188,7 @@ function animateHosting(t){
    const s=state.travel;
    if(!s)continue;
    const f=THREE.MathUtils.clamp((t-s.start)/s.duration,0,1);
-   const u=state===hosting.settee?f*f*(3-2*f):f;
+   const u=state===hosting.table?f:f*f*(3-2*f);
    state.t=THREE.MathUtils.lerp(s.from,s.to,u);
    if(f===1){state.t=s.to;state.travel=null}else request();
    state.place(state.t);
@@ -11142,8 +11197,17 @@ function animateHosting(t){
 }
 // Reserve the swept space while setting up. If the viewer was standing
 // beside a moving chair, step back to the closest unobstructed edge.
-function clearDiningSpace(){
- if(!walking||!hosting.table.on)return;
+function clearHostingSpace(){
+ if(!walking)return;
+ // A visitor standing where the new cushion goes needs a clear spot
+ // before it reaches them. Both exits stay inside the living room.
+ if(hosting.sofa.on&&posX>chaiseBounds[0]-12&&posX<chaiseBounds[2]+12&&
+    posZ>chaiseBounds[1]-12&&posZ<chaiseFront+12){
+   const front=chaiseFront+13,side=chaiseBounds[2]+13;
+   if(side-posX<front-posZ&&free(side,posZ))posX=side;
+   else posZ=front
+ }
+ if(!hosting.table.on)return;
  const l=378,r=555,n=553,s=803;
  if(posX<=l||posX>=r||posZ<=n||posZ>=s)return;
  const options=[[l,posZ],[r,posZ],[posX,n],[posX,s]];
@@ -11158,7 +11222,7 @@ function operateHosting(key,on=!hosting[key].on){
    if(on&&key==='settee'&&(pitch>-.31||posZ>607||posX<340||posX>650))visitDetail('settee-storage');
    if(on&&key==='table'&&!walkSeat&&posX>378&&posX<555&&posZ>553&&posZ<803)visitDetail('dining-table')
  }else{
-   if(!focus)showRoom(piece.room);
+   if(!focus)showRoom(piece.room,key==='sofa'?1:0);
    if(hostPart(chosen)!==key)select(piece);
    if(key==='settee'&&Math.cos(goalAngle)<0)rotate(2);
  }
@@ -11166,7 +11230,7 @@ function operateHosting(key,on=!hosting[key].on){
 }
 const hostAction=$('hostAction'),hostControl=$('hostControl');
 function nearbyHosting(){
- if(posZ<481||posZ>809||posX<166||posX>717)return '';
+ if(posZ<295||posZ>809||posX<96||posX>717)return '';
  // Pick one action according to which piece the visitor is looking at.
  // Projection also handles the narrower field of view on a phone.
  let best=1.23,key='';
@@ -11176,13 +11240,26 @@ function nearbyHosting(){
    const d=p.x*p.x+.6*p.y*p.y;
    if(d<best){key=id;best=d}
  }
- for(const z of [hosting.table.on?607:661,704,759])score('table',466,76,z);
- if(posZ<724)for(const x of [454,541,625])score('settee',x,44,462);
+ if(posX<403&&posZ<640&&here==='Living room'&&!walkSeat){
+   for(const x of [145,207,269])score('sofa',x,62,x===145&&hosting.sofa.on?494:446);
+ }
+ if(posZ>=481&&posX>=166){
+   for(const z of [hosting.table.on?607:661,704,759])score('table',466,76,z);
+   if(posZ<724)for(const x of [454,541,625])score('settee',x,44,462)
+ }
  return key
+}
+function sofaPlan(chaise){
+ const front=chaise?'H11v5H4V6':'H4V6';
+ return `<svg width="26" height="20" viewBox="0 0 32 22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true">
+   <rect x="1" y="2" width="30" height="12" rx="3" fill="currentColor" fill-opacity=".13" stroke="none"/>
+   <path d="M4 14H2a1 1 0 0 1-1-1V5a3 3 0 0 1 3-3h24a3 3 0 0 1 3 3v8a1 1 0 0 1-1 1h-2M4 6h24v9${front}M12 6v9M20 6v9"/>
+ </svg>`
 }
 function syncHosting(){
  const selected=hostPart(chosen);
- const key=walking?nearbyHosting():lighting?'':selected||
+ const shortcut=selected==='sofa'&&!comparing?'':selected;
+ const key=walking?nearbyHosting():lighting?'':shortcut||
     (focus==='Dining area'&&chosen!==shoeCabinet?'table':focus==='Living room'?'settee':'');
  if(!key){
    if(!hostAction.hidden)hostAction.hidden=true
@@ -11191,8 +11268,10 @@ function syncHosting(){
    if(hostAction.dataset.key!==key||hostAction.dataset.state!==String(index)){
      hostAction.dataset.key=key;hostAction.dataset.state=index;
      hostAction.innerHTML=icons[state.icons[index]]+'<span>'+state.actions[index]+'</span>';
-     hostAction.setAttribute('aria-expanded',state.on);
-     hostAction.title=key==='table'?(state.on?'Return to 160 cm':'Extend to 235 cm with four seats per side'):
+     if(key==='sofa')hostAction.removeAttribute('aria-expanded');
+     else hostAction.setAttribute('aria-expanded',state.on);
+     hostAction.title=key==='sofa'?state.actions[index]:
+         key==='table'?(state.on?'Return to 160 cm':'Extend to 235 cm with four seats per side'):
          state.on?'Lower both cushions':'Lift both cushions for storage'
    }
    if(hostAction.hidden)hostAction.hidden=false
@@ -11202,11 +11281,13 @@ function syncHosting(){
  if(hostControl.hidden||hostControl.dataset.key!==selected||hostControl.dataset.state!==String(+state.on)){
    hostControl.dataset.key=selected;hostControl.dataset.state=+state.on;
    hostControl.hidden=false;
-   hostControl.setAttribute('aria-label',selected==='table'?'Dining table seating':'Settee storage');
+   hostControl.setAttribute('aria-label',selected==='sofa'?'Sofa shape':selected==='table'?'Dining table seating':'Settee storage');
    hostControl.querySelectorAll('button').forEach((b,i)=>{
-     b.textContent=state.options[i];b.setAttribute('aria-pressed',i===+state.on)
+     b.innerHTML=(selected==='sofa'?sofaPlan(i):'')+state.options[i];
+     b.setAttribute('aria-pressed',i===+state.on)
    });
-   $('hostNote').textContent=selected==='table'?
+   $('hostNote').textContent=selected==='sofa'?
+    (state.on?'≈ 90 cm clear to TV console':'≈ 150 cm clear to TV console'):selected==='table'?
     (state.on?'235 × 80 cm · 4 per side':'160 × 80 cm · 2 per side'):'Two lift-up seats';
    if(!comparing)reveal(chosen.row)
  }
@@ -11215,6 +11296,7 @@ hostAction.onclick=()=>operateHosting(hostAction.dataset.key);
 hostControl.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>operateHosting(hostControl.dataset.key,!!i));
 setHosting('table',config.extended===true,true);
 setHosting('settee',config.setteeOpen===true,true);
+setHosting('sofa',config.lSofa===true,true);
 
 const ctrl={},markers=[],moods=[],levelsBeforeOff={};
 const coveInk={coveA:'#11675f',coveB:'#a2512b',coveC:'#76578c'};
@@ -11454,6 +11536,10 @@ function realLiving(detail,swap){
     const g=new THREE.TubeGeometry(line,segments,radius,5,closed);
     const p=mesh.position,thread=detail(mesh.parent,g,mesh.material,p.x,p.y,p.z);
     thread.quaternion.copy(mesh.quaternion);
+    if(mesh===chaiseCushion[0]){
+      thread.scale.copy(mesh.scale);
+      chaiseCushion.push(thread)
+    }
   }
 
   // A sewn pillow has two panels meeting at a narrow edge. The cloth tapers
@@ -11614,7 +11700,7 @@ function realLiving(detail,swap){
   }
   for(const m of sofa.group.children.slice()){
     const p=m.position;
-    if(p.y===35&&p.z===453.5)cushion(m,'seat',p.x*.038);
+    if(m===chaiseCushion[0]||p.y===35&&p.z===453.5)cushion(m,'seat',p.x*.038);
     else if(p.y===59.5&&p.z===418)cushion(m,'back',p.x*.062);
     else if(p.y===35&&p.z===444)cushion(m,'arm',p.x*.024);
     else if(p.x===134&&p.y===61)pillow(m,39,1.2);
@@ -12553,10 +12639,10 @@ function vrDaylight(world,keep){
    if(night&&last!==null)return false;
    // Wait for the final pose. Don't run an extra pass on every XR frame.
    const moving=masterMotion.length||shoeMotion||storageMotion||bedMotion||
-     hosting.table.travel||hosting.settee.travel||blinds.some(b=>b.animate);
+     hosting.table.travel||hosting.settee.travel||hosting.sofa.travel||blinds.some(b=>b.animate);
    if(moving&&last!==null)return false;
    const state=[...mattressPose,shoeProgress,wardrobeMode,storageSlide,slideAmount,
-     hosting.table.t,hosting.settee.t,...blinds.map(b=>b.drop)].join('/');
+     hosting.table.t,hosting.settee.t,hosting.sofa.t,...blinds.map(b=>b.drop)].join('/');
    if(last===state)return false;
    last=state;return true
  }
@@ -12763,7 +12849,7 @@ function makeVRModel(real=false){
  function collect(node){
    if(node.isMesh){
      const d=node.userData;
-     if(node.visible||d.wardrobe||d.display||d.insideShoe||d.part===storagePiece||
+     if(node.visible||d.chaise||d.wardrobe||d.display||d.insideShoe||d.part===storagePiece||
          d.part===lowerBed||d.part===diningTable||d.part?.name==='Dining chairs')register(node)
    }else if(node.visible)for(const child of node.children)collect(child)
  }
@@ -13092,7 +13178,10 @@ function makeVRControls(vr){
          vr.level=!vr.level;board.visible=false
        },1)
      }
-     label('Choose a seat or bed to move there.',576,719,29,'#815f4e')
+     label('Sofa shape',218,720,32,'#815f4e');
+     hosting.sofa.options.forEach((name,i)=>button(404+i*358,690,344,60,name,()=>{
+       setHosting('sofa',!!i);drawMenu(-1)
+     },+hosting.sofa.on===i?2:0))
    }else{
      vrRooms.forEach((room,i)=>button(46+i%3*358,182+Math.floor(i/3)*109,344,95,room,()=>{vr.jump(room);board.visible=false},here===room?1:0));
      button(762,509,344,95,'Recenter',()=>{vr.align=true;board.visible=false},1);
@@ -13323,7 +13412,7 @@ function vrFrame(t,frame){
    trackVR(v,pose,inputs,dt);
    here=locate(posX,posZ);
    animateHosting(t);updateExtractors(t);animateMasterBed(t);updateBlinds(t);
-   updateSecondRoom(t);updateShoeMotion(t);rebuildField();vrRestPose(v);if(!v.seat)clearDiningSpace();updateDoors(dt);
+   updateSecondRoom(t);updateShoeMotion(t);rebuildField();vrRestPose(v);if(!v.seat)clearHostingSpace();updateDoors(dt);
    const x=posX,z=posZ;
    anchorVR(v);v.sync();v.controls.update(frame,space,inputs);
    if(v!==vr||v.ending)return;
