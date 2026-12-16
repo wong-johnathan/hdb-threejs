@@ -1158,7 +1158,7 @@ body:not(.walking) #bathGuide,.walking #bathGuide:not([hidden])~#gallery{display
 #walkerBar #walkerSize{color:var(--brown);padding-inline:8px 12px;font-variant-numeric:tabular-nums}
 #walkerBar #walkerSize[aria-expanded=true]{background:#e2f1de;color:var(--green)}
 #walkDock #walkHint{position:static;transform:none;gap:10px;padding:10px 14px}
-#view:has(#walkStand:not([hidden])) #walkDock{display:none}
+#view:has(#walkStand:not([hidden])) #walkHint{display:none}
 #view:has(#tvDock:not([hidden])) #walkDock{left:22px;bottom:129px;transform:none}
 #sizePanel{position:absolute;left:22px;bottom:129px;background:var(--paper);padding:13px 17px 12px;border-radius:20px;border:1px solid #e8dac7;box-shadow:var(--lift);width:min(263px,95%);max-height:calc(100% - 146px);overflow-y:auto;overscroll-behavior:contain;z-index:9}
 #sizeLabel{font:560 19px Fredoka,sans-serif}
@@ -1200,9 +1200,9 @@ body:not(.walking) #bathGuide,.walking #bathGuide:not([hidden])~#gallery{display
  #sizeLabel{font-size:16px;grid-column:1/3;grid-row:1;align-self:center}
  #sizePanel #dismissSize{grid-column:3;grid-row:1;justify-self:end}
  #sizeNumber{position:absolute;right:88px;top:10px;font-size:18px}
- #heightDown{grid-row:2;grid-column:1}
- #walkerHeight{grid-row:2;grid-column:2}
- #heightUp{grid-row:2;grid-column:3}
+ #heightDown{grid-row:3;grid-column:1}
+ #walkerHeight{grid-row:3;grid-column:2}
+ #heightUp{grid-row:3;grid-column:3}
  #sizePanel #sizeEnds{display:contents}
  #sizeEnds span{display:none}
  #sizeEnds #heightReset{position:absolute;right:48px;top:8px;width:29px;height:29px;border-radius:50%;padding:0}
@@ -1220,6 +1220,50 @@ body:not(.walking) #bathGuide,.walking #bathGuide:not([hidden])~#gallery{display
  #walkerBar #thirdPerson{width:35px}
  #walkerBar #walkerSize svg{display:none}
  #walkerBar #walkerSize{padding:0 4px}
+}
+#styleChoice{display:flex;align-items:center;gap:2px;margin:10px 0 6px;background:#f3e9da;border-radius:14px;padding:3px}
+#styleChoice button{flex:1;padding:5px 7px 5px 5px;border-radius:11px;font-size:14px;gap:6px;color:#745f50}
+#styleChoice button[aria-pressed=true]{background:#367259;color:#fff;box-shadow:0 1px 4px #65432726}
+#styleChoice .portrait,#walkerSize .portrait{width:26px;height:26px;stroke:none;flex:none}
+#walkerBar #walkerSize{padding-left:4px}
+#restAction{position:absolute;bottom:130px;left:22px;border:1px solid #fff9ef;background:#356e58;color:white;font-size:14px;font-weight:900;gap:7px;padding:10px 14px}
+#restAction:hover{background:#254f3d}
+#restAction svg{width:17px;height:17px}
+#view:has(#walkStand:not([hidden])) #walkDock{left:50%;transform:translateX(-50%);bottom:22px}
+#view:has(#tvDock:not([hidden])) #walkDock{left:22px;bottom:129px;transform:none}
+#view:has(#tvDock:not([hidden])) #restAction{left:22px;bottom:182px}
+#view:has(#walkStand:not([hidden])):has(#tvDock:not([hidden])) #walkDock{left:22px;bottom:76px;transform:none}
+#view:has(#tvDock:not([hidden])):has(#walkStand:not([hidden])) #wardrobeAction{display:none}
+#view:has(#sizePanel:not([hidden])) #restAction{display:none}
+@container(max-width:620px){
+ #styleChoice{grid-row:2;grid-column:1/-1;margin:0}
+ #styleChoice button{padding:2px 3px}
+ #styleChoice .portrait{width:23px;height:23px}
+ #walkerBar #walkerSize .portrait{width:21px;height:21px}
+}
+@media(max-width:1010px){
+ #view:has(#walkStand:not([hidden])) #walkDock{bottom:12px}
+}
+@container(max-width:660px){
+ #restAction{bottom:104px;left:12px;padding:8px 10px;font-size:12px}
+ #view:has(#tvDock:not([hidden])) #restAction{left:12px;bottom:147px}
+ #view:has(#tvDock:not([hidden])) #walkDock{bottom:102px;left:12px}
+ #view:has(#walkStand:not([hidden])):has(#tvDock:not([hidden])) #walkDock{bottom:61px;left:12px}
+ #view:has(#walkStand:not([hidden])) #walkDock{left:calc(50% + 13px)}
+}
+@container(max-width:540px){
+ #view:has(#walkStand:not([hidden])) #walkerBar #thirdPerson span{display:none}
+ #view:has(#walkStand:not([hidden])) #walkerBar #thirdPerson{width:35px}
+ #walkStand{padding:8px 10px;font-size:12px}
+}
+@container(max-width:359px){
+ #walkStand svg{display:none}
+ #view:has(#tvDock:not(.inBed):not([hidden])) #walkDock{bottom:107px}
+ #view:has(#tvDock:not(.inBed):not([hidden])) #restAction{bottom:150px}
+}
+@container(max-width:385px){
+ .walking #hostAction{width:36px;height:36px;padding:0}
+ .walking #hostAction span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 }
 
 </style>
@@ -1310,19 +1354,24 @@ body:not(.walking) #bathGuide,.walking #bathGuide:not([hidden])~#gallery{display
 <div class="walkOnly" id="walkDock">
  <div id="walkerBar" class="pill" role="group" aria-label="Walkthrough camera">
   <button id="thirdPerson" aria-pressed="false" title="Toggle third person (V)" data-icon="person-standing"><span>Third person</span></button>
-  <button id="walkerSize" hidden aria-expanded="false" aria-controls="sizePanel" data-icon="ruler" title="Adjust character height"><span>170 cm</span></button>
+  <button id="walkerSize" hidden aria-expanded="false" aria-controls="sizePanel" title="Choose character and height"><span>170 cm</span></button>
  </div>
  <div id="walkHint"><span><kbd>W A S D</kbd> move</span><span data-icon="move" id="dragTip">Drag to look</span></div>
 </div>
+<button id="restAction" class="walkOnly pill" hidden></button>
 <div id="sizePanel" class="walkOnly" role="group" aria-labelledby="sizeLabel" hidden>
- <div class="line"><label for="walkerHeight" id="sizeLabel">Character height</label>
+ <div class="line"><strong id="sizeLabel">Character</strong>
  <button id="dismissSize" data-icon="x" aria-label="Close height controls"></button></div>
+ <div id="styleChoice" role="group" aria-label="Character style">
+  <button id="styleMale" aria-pressed="true">Male</button>
+  <button id="styleFemale" aria-pressed="false">Female</button>
+ </div>
  <div id="sizeValue">
   <button id="heightDown" data-icon="minus" aria-label="Decrease height by 1 cm"></button>
   <output for="walkerHeight" id="sizeNumber">170 cm</output>
   <button id="heightUp" data-icon="plus" aria-label="Increase height by 1 cm"></button>
  </div>
- <input id="walkerHeight" type="range" min="100" max="210" step="1" value="170">
+ <input id="walkerHeight" aria-label="Character height in centimetres" type="range" min="100" max="210" step="1" value="170">
  <div class="line" id="sizeEnds"><span>100 cm</span><button id="heightReset" data-icon="rotate-ccw" title="Reset to 170 cm" aria-label="Reset to 170 centimetres"><span>Reset to 170 cm</span></button><span>210 cm</span></div>
 </div>
 
@@ -6200,7 +6249,7 @@ const diningBounds=[400,638,533,791];
 // extend only the lamp-side seat, leaving the aisle beside the settee open.
 const sofaBounds=[97.5,399,317.5,483.5],chaiseFront=540;
 const chaiseBounds=[114,483,177,483],chaiseCushion=[];
-let placeDining,placeSofa;
+let placeDining,placeSofa,occupiedChair=0;
 // Living and dining area. Coordinates follow the source drawing's X and Z axes.
 {
   const tau = 2*Math.PI, bronze='#bd8d56', oak='#c68e5f';
@@ -6566,7 +6615,7 @@ let placeDining,placeSofa;
     }
     box(x+17*side,73,z,5,16.5,40,chairs,2.4).rotation.z=-.14*side;
     for(const m of active.group.children.slice(start))m.userData.diningSeat=seats.length+1;
-    seats.push({x,z,hostSeatZ,side,guest,order:i,parts:startPositions(active.group.children.slice(start))});
+    seats.push({id:seats.length+1,x,z,hostSeatZ,side,guest,order:i,parts:startPositions(active.group.children.slice(start))});
   }
   // One reversible motion for both renderers, hit testing and the floor map.
   placeDining=t=>{
@@ -6582,7 +6631,7 @@ let placeDining,placeSofa;
     for(const seat of seats){
       const {x,z,hostSeatZ,side,guest,order,parts}=seat;
       const phase=guest?ease(t,.51+order*.075,.89+order*.075):ease(t,0,.47);
-      const cx=centerX+side*(guest?54+21*(1-phase):44.5+9.5*phase);
+      const cx=centerX+side*(seat.id===occupiedChair?69:guest?54+21*(1-phase):44.5+9.5*phase);
       const cz=z+(hostSeatZ-z)*phase;
       const scale=guest?phase:1;
       for(const [m,p] of parts){
@@ -7182,7 +7231,7 @@ let placeSettee,mainTV,mainTVMount,mainTVFrame,mainTVScreen,mainTVVideo,mainTVLE
     }
     for(const cx of centers){
       mount(box(cx,39.22,455.05,140.2,2.6,39.9,bench,.94));
-      mount(box(cx,45.38,455.1,139.25,9.98,39.2,velvet,4.78));
+      mount(box(cx,45.38,455.1,139.25,9.98,39.2,velvet,4.78)).userData.seatKey=cx<541?'settee-left':'settee-right';
       mount(cord(cx,45.45,455.1,139.35,39.27,4.85,.38,'#d3b794'));
       mount(box(cx,37.97,474.2,20,.89,1.36,bronze,.41));
       for(const side of [-1,1]){
@@ -8253,6 +8302,7 @@ for(const i of fans)for(const m of i.group.children)m.castShadow=false;
   const pillow=box(921,64,294,39,19,65,cotton,9.2);
   pillow.rotation.set(0,.04,.20);
   const accent=box(901,73,298,26,12,29,flower,5.8);
+  accent.userData.guestAccent=true;
   accent.rotation.set(.06,.13,.68,'YXZ');
 
   // Folded cotton throw with a rolled end, woven stripes and a visible coil.
@@ -8495,6 +8545,7 @@ for(const i of fans)for(const m of i.group.children)m.castShadow=false;
   }
   face(box(0,40,9,43,14,50,chair,6.9));
   // Embroidered rainbow on the cream lumbar pillow.
+  const startPillow=active.group.children.length;
   const cushion=poseChairPart(-1,59.8,4,-.04,-.31,.08);
   const linen=new THREE.MeshStandardMaterial({color:vanilla,map:cloth,roughness:1});
   face(cushion(box(0,0,0,35,29,13,linen,6.45)));
@@ -8503,6 +8554,8 @@ for(const i of fans)for(const m of i.group.children)m.castShadow=false;
   }
   for(const s of [-1,1])face(cushion(ball(s*7,-4.6,6.5,4.7,1.95,1.4,'#fff9ed')));
   // Matching oval footstool with a rolled upholstered edge and oak legs.
+  for(const m of active.group.children.slice(startPillow))m.userData.lumbar=true;
+  const startFootrest=active.group.children.length;
   const ox=830,oz=318;
   for(const i of [-1,1])for(const j of [-1,1]){
     spindle([ox+i*13,.5,oz+j*10],[ox+i*11,17,oz+j*8],1.9,2.5,timber);
@@ -8513,6 +8566,7 @@ for(const i of fans)for(const m of i.group.children)m.castShadow=false;
   ottoman.scale(1.22,1,1);
   make(ottoman,chair,ox,0,oz);
   ring(ox,26,oz,17.85,.55,chair).scale.x=1.22;
+  for(const m of active.group.children.slice(startFootrest))m.userData.footrest=true;
 
   const basket=item('Bedroom','Toy basket','cabinet','#dba875');
   // Staggered strands on the outside of a coiled cotton-rope basket.
@@ -9719,7 +9773,7 @@ for(let obj of pieces){
 }
 $('save').onclick=()=>{
  const a=document.createElement('a');
- const file=originalMarkup.replace(/<script type="application\/json" id="savedColors">[^<]*/,()=>'<script type="application/json" id="savedColors">'+JSON.stringify({walkerHeight:walker.height,racks:savedKitchenRacks(),air:airState,bedTV:{size:tvState.size,on:tvState.on&&!tvObjectURL},lSofa:hosting.sofa.on,extended:hosting.table.on,setteeOpen:hosting.settee.on,extractors:Object.fromEntries(bathWindows.map(b=>[b.key,b.on])),masterBed:bedState,blinds:blinds.map(b=>b.goal),shoesOpen:shoeOpen,realistic:photo.requested,ev:+$('exposure').value,colors:pieces.map(o=>o.hex),room2:{layout:bedroomMode,open:bedOpen,wardrobe:storageSide},display:frameMode,night,ceiling,wardrobe:wardrobeMode,lights:{levels,mood,accentHex}}));
+ const file=originalMarkup.replace(/<script type="application\/json" id="savedColors">[^<]*/,()=>'<script type="application/json" id="savedColors">'+JSON.stringify({walkerHeight:walker.height,walkerStyle:walker.style,racks:savedKitchenRacks(),air:airState,bedTV:{size:tvState.size,on:tvState.on&&!tvObjectURL},lSofa:hosting.sofa.on,extended:hosting.table.on,setteeOpen:hosting.settee.on,extractors:Object.fromEntries(bathWindows.map(b=>[b.key,b.on])),masterBed:bedState,blinds:blinds.map(b=>b.goal),shoesOpen:shoeOpen,realistic:photo.requested,ev:+$('exposure').value,colors:pieces.map(o=>o.hex),room2:{layout:bedroomMode,open:bedOpen,wardrobe:storageSide},display:frameMode,night,ceiling,wardrobe:wardrobeMode,lights:{levels,mood,accentHex}}));
  const url=URL.createObjectURL(new Blob([file],{type:'text/html;charset=utf-8'}));
  a.href=url;a.download='Verandah-Kallang.html';a.click();setTimeout(()=>URL.revokeObjectURL(url),10000)
 };
@@ -10660,6 +10714,7 @@ const details={
 let detailView='',walkSeat=null,seatOptions='';
 function leaveWalkSeat(){
  if(!walkSeat)return;
+ prepareSeat(null);
  walkSeat=null;$('walkStand').hidden=true;
  photo.mirrors?.reset()
 }
@@ -10667,11 +10722,13 @@ function walkSit(key){
  const seat=vrSeatInfo(key);
  if(!seat)return;
  if(bedPanelOpen)setBedPanel(false);
+ setSizePanel(false);
  clearKeys();detailView='';
  const same=walkSeat?.room===seat.room;
- const from=same?walkSeat.from:!walkSeat&&locate(posX,posZ)===seat.room&&free(posX,posZ,12)?
+ const from=same?walkSeat.from:!walkSeat&&sameSeatArea(locate(posX,posZ),seat.room)&&free(posX,posZ,12)?
    [posX,posZ,posX+Math.sin(yaw),posZ-Math.cos(yaw),eyeY,pitch/rad,lens]:null;
- walkSeat={key,room:seat.room,from,initialPitch:seat.pitch,watching:key==='woosa'&&tvState.on};
+ prepareSeat(key);
+ walkSeat={key,room:seat.room,from,orbit:restView(key),start:performance.now(),initialPitch:seat.pitch,watching:key==='woosa'&&tvState.on};
  $('walkStand').hidden=false;
  yaw=seat.yaw;pitch=seat.pitch;lens=key==='pc'?84:72;
  followWalkSeat();
@@ -10698,11 +10755,11 @@ function followWalkSeat(){
 }
 function syncSeatChoices(){
  const status=[bedroomMode,bedOpen&&slideAmount===1,!!bedState.storage||!!mattressPose[2],
-   hosting.table.on,!!hosting.table.travel].join('/');
+   hosting.table.on,!!hosting.table.travel,hosting.settee.on,hosting.settee.t>0].join('/');
  if(seatOptions===status)return;
  seatOptions=status;
  seatViews.replaceChildren();
- for(const key of vrSeatList()){
+ for(const key of vrSeatList(true)){
    const seat=vrSeatInfo(key);
    seatViews.append(new Option(seat.type==='lie'?'Lie down · '+seat.name:'Sit · '+seat.name,'seat/'+key))
  }
@@ -10841,7 +10898,7 @@ function startMovement(code){
 function walkKey(e){
  if(!$('sizePanel').hidden&&e.key==='Escape'){$('dismissSize').click();return}
  if(e.target===$('walkerHeight')&&e.key.startsWith('Arrow'))return;
- if(e.code==='KeyV'&&!e.repeat&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!walkSeat){switchPerson(!walker.enabled);return}
+ if(e.code==='KeyV'&&!e.repeat&&!e.ctrlKey&&!e.altKey&&!e.metaKey){switchPerson(!walker.enabled);return}
  if(e.key==='Escape'){if(walkSeat)standFromSeat();else exitWalk();return}
  if(e.target.tagName==='SELECT'&&e.key.startsWith('Arrow'))return;
  if(['KeyW','KeyA','KeyS','KeyD','KeyQ','KeyE','ArrowLeft','ArrowRight','ArrowDown','ArrowUp'].includes(e.code)&&!e.altKey&&!e.metaKey&&!e.ctrlKey){
@@ -10858,7 +10915,9 @@ window.addEventListener('blur',clearKeys);document.addEventListener('visibilityc
 $('lightbox').addEventListener('beforetoggle',clearKeys);
 function startLook(e){
  if(look||e.button!==0)return;
- canvas.setPointerCapture(e.pointerId);look={id:e.pointerId,x:e.clientX,y:e.clientY,yaw,pitch}
+ canvas.setPointerCapture(e.pointerId);
+ const orbit=walker.enabled&&walkSeat?.orbit;
+ look={id:e.pointerId,x:e.clientX,y:e.clientY,yaw,pitch,orbit:orbit?{...orbit}:null}
 }
 function moveLook(e){
  if(!look){
@@ -10868,6 +10927,11 @@ function moveLook(e){
  if(e.pointerId!==look.id)return;
  if(Math.hypot(e.clientX-look.x,e.clientY-look.y)>5)look.moved=true;
  const sensitivity=2.2/Math.max(350,Math.min(W,H));
+ if(look.orbit&&walkSeat&&walker.enabled){
+   walkSeat.orbit.angle=look.orbit.angle-(e.clientX-look.x)*sensitivity;
+   walkSeat.orbit.elevation=THREE.MathUtils.clamp(look.orbit.elevation+(e.clientY-look.y)*sensitivity,.04,1.32);
+   request();return
+ }
  yaw=look.yaw-(e.clientX-look.x)*sensitivity;
  pitch=THREE.MathUtils.clamp(look.pitch+(e.clientY-look.y)*sensitivity,-1.33,1.33);request()
 }
@@ -10887,7 +10951,9 @@ for(const el of document.querySelectorAll('[data-walk]')){
 function advance(dt){
  const held=(...codes)=>+codes.some(c=>keys.has(c));
  let strafe=held('KeyD')-held('KeyA'),forward=held('KeyW','ArrowUp')-held('KeyS','ArrowDown');
- yaw+=dt*1.87*(held('ArrowRight','KeyE')-held('ArrowLeft','KeyQ'));
+ const turn=dt*1.87*(held('ArrowRight','KeyE')-held('ArrowLeft','KeyQ'));
+ if(walkSeat&&walker.enabled)walkSeat.orbit.angle-=turn;
+ else yaw+=turn;
  if(!strafe&&!forward)return;
  if(walkSeat){standFromSeat();return}
  const speed=125*dt/Math.hypot(forward,strafe);
@@ -10940,7 +11006,8 @@ function walkFrame(t){
  walkCharacter(dt);
  updateDoors(dt);
  eye.aspect=W/H;
- if(walkerOnFoot())followCharacter(dt);
+ if(walker.enabled&&walkSeat)followRestingCharacter();
+ else if(walkerOnFoot())followCharacter(dt);
  else {
  eye.near=1.6;
  eye.fov=THREE.MathUtils.clamp(2*Math.atan(Math.tan(lens*rad/2)*Math.pow(4/3/eye.aspect,.56))/rad,46,99);
@@ -10948,7 +11015,8 @@ function walkFrame(t){
  eye.rotation.set(pitch,-yaw,0,'YXZ');eye.position.set(posX,eyeY,posZ);
  }
  renderWorld(eye);
- const name=locate(posX,posZ);
+ suggestRest();
+ const name=walkSeat?.room||locate(posX,posZ);
  if(here!==name){canvas.classList.remove('overCabinet');$('roomNow').innerHTML=icons['map-pin']+name;here=name;updateDesignPanel()}
  drawMap();
 }
@@ -10968,7 +11036,7 @@ function drawMap(){
  obstacles.forEach(([x,z,a,b],idx)=>{
    mc.fillStyle=idx<solid.length?'#947a61':'#dfc6a8';mc.fillRect(x,z,a-x,b-z)
  });
- mc.restore();mc.translate(posX,posZ);mc.rotate(yaw);
+ mc.restore();mc.translate(posX,posZ);mc.rotate(walker.enabled&&walkSeat?-walkSeat.orbit.angle:yaw);
  mc.beginPath();mc.moveTo(0,0);mc.arc(0,0,154,-2.27,-.87);mc.closePath();
  let grad=mc.createRadialGradient(0,0,2,0,0,154);grad.addColorStop(0,'#148a72dd');grad.addColorStop(1,'#38aa840a');mc.fillStyle=grad;mc.fill();
  mc.beginPath();mc.arc(0,0,19,0,Math.PI*2);mc.fillStyle='#23775e';mc.fill();mc.strokeStyle='#fffaf1';mc.lineWidth=6;mc.stroke()
@@ -10992,7 +11060,7 @@ $('jump').onchange=e=>{
  const name=e.target.value;
  if(name.startsWith('seat/'))walkSit(name.slice(5));
  else if(Object.hasOwn(details,name))visitDetail(name);
- else if(name==='Dining area')visitDetail('dining-table');
+ else if(name==='Dining area'&&!walker.enabled)visitDetail('dining-table');
  else if(name==='Entry')shoeView();
  else if(stops[name])station(stops[name]);
  e.target.value='';e.target.blur()
@@ -11022,14 +11090,26 @@ function visitWalkLink(e){
  const route=location.hash.replace(/^#realistic(?:\/|$)/,'#');
  if(e&&location.hash.startsWith('#realistic'))setRealistic(true);
  if(e&&route==='#'&&location.hash==='#realistic'){if(walking)exitWalk();if(lighting)setLighting(false);$('back').click()}
- const third=/^#(?:walkthrough\/)?third-person(?:\/(1[0-9]{2}|20[0-9]|210))?$/.exec(route);
+ const third=/^#(?:walkthrough\/)?third-person(?:\/(1[0-9]{2}|20[0-9]|210))?(?:\/(female|male))?(?:\/(sofa|woosa|guest|trundle|pc|dining-[1-8]|settee-left|settee-right|vanity|nursing))?$/.exec(route);
  if(third){
    if(airOpen)setAirPanel(false);
    if(lighting)setLighting(false);
    if(bedPanelOpen)setBedPanel(false);
    enterWalk();compare(0);station([372,566,212,402]);
    if(third[1])changeHeight(+third[1]);
-   switchPerson(true);return
+   if(third[2])changeCharacter(third[2]);
+   switchPerson(true);
+   if(third[3]){
+     const key=third[3];
+     if(key==='nursing')changeDesign('nursery');
+     if(key==='guest'||key==='trundle')changeDesign('guest');
+     if(key==='trundle')setBedOpen(true,true);
+     if(key.startsWith('dining-')&&!vrSeatInfo(key))setHosting('table',true,true);
+     if(key.startsWith('settee-'))setHosting('settee',false,true);
+     if(key==='woosa'&&!vrSeatInfo(key))moveMasterBed(0,0,false,true);
+     walkSit(key)
+   }
+   return
  }
  if(e&&walker.enabled&&route.startsWith('#walkthrough'))switchPerson(false);
  if(visitAirLink(route))return;
@@ -11404,7 +11484,7 @@ function cabinetAt(event){
  const {part,shoeLeaf,insideShoe,blindIndex}=hit.object.userData;
  if(part===mainTV)return {click:()=>setTVPower(!tvState.on)};
  if(blindIndex!=null)return {click:()=>toggleBlind(blindIndex)};
- const seat=vrSeatFor(hit.object);
+ const seat=vrSeatFor(hit.object,true);
  if(seat)return {click:()=>seat===walkSeat?.key?standFromSeat():walkSit(seat)};
  if(walkSeat?.key==='sofa'&&part?.name==='Frame TV')return {click:()=>frameArt(frameMode==='tv'?'art':'tv')};
  if(hostPart(part))return {click:()=>operateHosting(hostPart(part))};
@@ -11974,9 +12054,14 @@ setHosting('sofa',config.lSofa===true,true);
 // quality never changes where the visitor sits.
 const vrDiningParts=pieces.find(o=>o.name==='Dining chairs').group.children;
 const vrBedPillow=masterBed.group.children.find(m=>m.userData.woosaPillow&&m.position.z>mainBedCenterZ);
-function vrSeatFor(m){
+function vrSeatFor(m,walk=false){
  const d=m.userData,o=d.part;
  if(!o||d.contact||!m.visible)return null;
+ if(walk){
+   if(d.seatKey&&vrSeatInfo(d.seatKey))return d.seatKey;
+   if(o.name==='Vanity ottoman')return 'vanity';
+   if(o.name==='Nursing chair'&&bedroomMode==='nursery')return 'nursing'
+ }
  if(o.name==='Sofa')return 'sofa';
  if(o.name==='Desk chair')return 'pc';
  if(d.diningSeat&&m.scale.y===1)return 'dining-'+d.diningSeat;
@@ -11992,6 +12077,20 @@ function vrSeatFor(m){
  return null
 }
 function vrSeatInfo(key){
+ if(key==='settee-left'||key==='settee-right'){
+   if(hosting.settee.on||hosting.settee.t>0)return null;
+   const left=key==='settee-left';
+   return {type:'sit',name:'Settee · '+(left?'left':'right'),room:'Living room',
+     x:left?470.5:611.5,y:122,z:455,yaw:Math.PI,pitch:-.08}
+ }
+ if(key==='vanity'){
+   return {type:'sit',name:'Vanity stool',room:'Main bedroom',
+     x:1096,y:113,z:551,yaw:0,pitch:-.24}
+ }
+ if(key==='nursing'&&bedroomMode==='nursery'){
+   return {type:'sit',name:'Nursing chair',room:'Bedroom 2',
+     x:841,y:116,z:258,yaw:-Math.PI+.22,pitch:-.14}
+ }
  if(key==='sofa'){
    // Centre cushion, facing the Frame TV on the opposite wall.
    return {type:'sit',name:'Sofa',title:'Sit on sofa',room:'Living room',
@@ -12024,7 +12123,7 @@ function vrSeatInfo(key){
    // All the meshes belonging to a chair share its ID. The centre of
    // its wooden seat moves with the table, including in the 8-seat layout.
    const n=Number(key.slice(7));
-   const seat=vrDiningParts.find(m=>m.userData.diningSeat===n&&m.visible&&m.position.y===43);
+   const seat=vrDiningParts.find(m=>m.userData.diningSeat===n&&m.visible&&m.scale.y===1&&m.position.y===43);
    if(!seat)return null;
    const {x,z}=seat.position;
    const number=hosting.table.on||hosting.table.travel?n:[3,4,7,8].indexOf(n)+1;
@@ -12033,9 +12132,10 @@ function vrSeatInfo(key){
  }
  return null
 }
-function vrSeatList(){
+function vrSeatList(walk=false){
  const keys=['sofa','pc','woosa','guest','trundle'];
  for(let i=1;i<=8;i++)keys.push('dining-'+i);
+ if(walk)keys.push('settee-left','settee-right','vanity','nursing');
  return keys.filter(key=>vrSeatInfo(key))
 }
 
@@ -12200,7 +12300,7 @@ function syncBedroomTV(){
  if(revealRow)reveal(mainTV.row);
  const seated=walkSeat?.key==='woosa';
  $('watchTV').hidden=seated;
- tvDock.classList.toggle('inBed',seated);
+ tvDock.classList.toggle('inBed',seated||walkSeat?.key==='vanity');
  const label=bedState.storage?'Close storage & watch':'Watch from bed';
  const caption=$('watchTV').querySelector('span');
  if(caption.textContent!==label)caption.textContent=label
@@ -13110,6 +13210,139 @@ document.addEventListener('keydown',e=>{
 },true);
 for(const id of Object.keys(kitchenRacks))if(config.racks?.[id]===true)setKitchenRack(id,true,true);
 
+// All resting poses use the hip as the origin. Distances to the furniture
+// stay in floor-plan units while the skeleton is articulated in centimetres.
+function createWalkerRest({root,pelvis,body,head,sides,shade}){
+ const {sin,cos,asin,acos,atan2,sqrt,hypot,PI,min,max}=Math,half=PI/2;
+ const clamp=THREE.MathUtils.clamp;
+ const relative=new THREE.Quaternion(),target=new THREE.Euler();
+
+ // Solve shoulder and elbow in the plane of the reach, accounting for
+ // the sideways distance to the elbow and then to the palm. +f is forward.
+ function reach({arm,elbow,s},x,y,f,out){
+   const side=s*out,across=x-arm.position.x-side;
+   const a=sqrt(27*27-side*side),b=sqrt(31*31-across*across);
+   const dy=y-arm.position.y,d=hypot(dy,f);
+   const upper=atan2(f,-dy)-acos(clamp((d*d+a*a-b*b)/(2*a*d),-1,1));
+   const lower=atan2(f-a*sin(upper),-dy-a*cos(upper));
+   arm.rotation.set(upper,0,asin(side/27));
+   relative.setFromEuler(target.set(lower,0,asin(across/31)));
+   elbow.quaternion.copy(arm.quaternion).invert().multiply(relative)
+ }
+ function seatPose(key,seat,k,move){
+   const pc=key==='pc',dining=key.startsWith('dining-'),sofa=key==='sofa';
+   const nursing=key==='nursing',bench=key.startsWith('settee-'),vanity=key==='vanity';
+   const level=pc?55:dining?45.5:bench?50.37:nursing?47:44;
+   const ground=sofa?3.2:0;
+   // A shorter visitor scoots to the edge so the calves clear the seat.
+   const x=pc?560:seat.x,z=sofa?max(450,483-32*k):pc?studyChairZ-min(10,7+max(0,1-k)*11):seat.z;
+   const sink=pc?3.8:dining?.35:1.25;
+   const y=level+9.95*k-sink+move*9*k;
+   const lean=(sofa?.128:nursing?.11:pc?-.09:vanity?-.135:dining?-.079:-.025)-move*.25;
+   const facing=seat.yaw;
+   const forward=move*5*k;
+   root.position.set(x+sin(facing)*forward,y,z-cos(facing)*forward);
+   root.rotation.set(0,-facing,0);
+   pelvis.rotation.x=0;
+   body.rotation.set(lean,0,0);
+   const gaze=pc?atan2(109-y-65*k,z-217):vanity?-.21:dining?-.23:sofa?.025:-.12;
+   head.rotation.set(gaze-lean+.12*move,vanity?-.48:bench?.14:0,0);
+   shade.position.set(0,(level+.52-y)/k,-2);
+   shade.scale.set(.78,min(.8,(sofa?54:36)/(84*k)),1);
+   shade.rotation.set(-half,0,0);
+   shade.material.opacity=.53*(1-move);
+
+   for(const limb of sides){
+     const {leg,calf,shoe,s,shade:contact}=limb;
+     // Preserve the shin length. The feet rest flat on the floor when
+     // they reach it, and swing freely from a high seat otherwise.
+     const drop=(y-ground)/k-6.58;
+     const thighDrop=clamp(drop-40.5+.23,pc?3.6:1.9,pc?6.6:4.1)+move*8;
+     const thigh=acos(thighDrop/41);
+     const shin=acos(min(1,(drop-thighDrop)/40.5));
+     const gap=max(0,drop-thighDrop-40.5);
+     leg.rotation.set(thigh,0,0);calf.rotation.set(shin-thigh,0,0);
+     // The toe of the shoe is 16 cm ahead of the ankle.
+     const toe=asin(min(.78,(6.58+gap)/hypot(6.58,16)))-atan2(6.58,16);
+     shoe.rotation.set(-shin-toe,-.095*s,0);
+     contact.position.set(8.45*s,(ground+.3-y)/k,-41*sin(thigh)-40.5*sin(shin)-4.8);
+     contact.rotation.set(-half,0,0);
+     contact.material.opacity=.44/(1+gap*.13);
+     if(pc||dining&&k>.75){
+       // Keyboard and mouse, or the clear strip either side of a place setting.
+       const tx=pc?(s<0?-16:24):16*s;
+       const dy=((pc?(s<0?80.5:82):75.5)-y)/k+4.3;
+       const df=(pc?z-studyDeskFront+13:36.5)/k-move*5;
+       reach(limb,tx/k,dy*cos(lean)-df*sin(lean),df*cos(lean)+dy*sin(lean),pc?1.4:2)
+     }else{
+       const df=26+1.6*s,dy=11.6-df*thighDrop/41;
+       reach(limb,s*8.8,dy*cos(lean)-df*sin(lean),df*cos(lean)+dy*sin(lean),nursing?-.6:2.6)
+     }
+     // Pronation lays the palms flat without changing the elbow solve.
+     limb.elbow.rotateY(s*1.42)
+   }
+ }
+ function recline(key,seat,k,move){
+   const main=key==='woosa',guest=key==='guest';
+   const [back,legs]=main?mattressPose:[0,0];
+   const level=main?67.6:guest?62.5:28;
+   const x=main?clamp(1007+67*k,1057,1083)+6*back:seat.x-65*k;
+   const y=level+11.8*k+(main?clamp((x-1081)*.45,0,5):0);
+   root.position.set(x,y,seat.z);
+   root.rotation.set(0,main?-half:half,0);
+   // Track the actual pillow plane as the backrest rises. The point
+   // taking the weight moves from the head towards the shoulders.
+   let torso;
+   if(main){
+     const {position:p,rotation:r}=vrBedPillow;
+     const normal=(x-p.x)*-sin(r.z)+(y-p.y)*cos(r.z);
+     torso=half+r.z-asin(clamp((6.3+11.8*k-normal)/((66-19*back)*k),-.4,.4))
+   }else torso=acos((guest?9.1:3.1)/(66*k));
+   torso-=move*.31;
+   pelvis.rotation.x=torso;
+   body.rotation.set(0,0,0);
+   head.rotation.set(-.13-.08*back,-.035,0);
+   // Clear the quilt folds so the soft shadow doesn't end in a hard edge.
+   shade.position.set(0,(level+(guest?2.4:1.2)-y)/k,0);
+   shade.rotation.set(-half,0,0);
+   shade.scale.set(.99,2,1);shade.material.opacity=.64;
+
+   // The heel rests on the duvet. Fold the knees for extra height or
+   // the raised knee section rather than shortening the legs to fit.
+   const span=(main?1159-x:x-763)/k-5;
+   // Only lift the feet over the rolled blanket when they reach it.
+   const roll=guest?THREE.MathUtils.smoothstep(81.5*k-x,-798,-785):0;
+   const heel=(main?71.8+8.5*legs:level+roll*14.7)+6*k;
+   const lower=(heel-y)/k;
+   const rise=(main?72.5+14.6*legs:level)+7.5*k;
+   const knee=max((rise-y)/k,lower+2,(main?2:-1)+move*7,
+     lower*.5+sqrt(max(0,40.75**2-(span*.5)**2)));
+   for(const limb of sides){
+     const {leg,calf,shoe,s,shade:contact}=limb;
+     const thigh=half+asin(clamp(knee/41,-.92,.92));
+     const shin=half-asin(clamp((knee-lower)/40.5,0,.92));
+     leg.rotation.set(thigh-torso,0,0);
+     calf.rotation.set(shin-thigh,0,0);
+     shoe.rotation.set(.16,-.12*s,.06*s);
+     const ankle=41*sin(thigh)+40.5*sin(shin);
+     contact.position.set(8.45*s,lower-5.45,-ankle);
+     contact.rotation.set(-half,0,0);
+     contact.material.opacity=.43;
+     // Relaxed elbows beside the ribcage, hands folded over the waist.
+     reach(limb,5.4*s,8.2+2*s,16.2,5.8)
+   }
+ }
+ return function rest({key,seat,scale,progress=1}){
+   const lying=seat.type==='lie';
+   pelvis.position.set(0,0,0);
+   for(const limb of sides){
+     limb.bare.visible=lying;limb.shoes.visible=!lying
+   }
+   if(lying)recline(key,seat,scale,1-progress);
+   else seatPose(key,seat,scale,1-progress)
+ }
+}
+
 // The rig is modelled in centimetres at 170 cm standing height, facing -Z.
 // Static details are batched per joint so complexity doesn't cost a draw per stitch.
 function createWalkerModel(){
@@ -13157,88 +13390,170 @@ function createWalkerModel(){
    g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();
    add(p,g,c)
  }
- const skin='#cf885e',nose='#c87e56',hair='#352624',lock='#432f29',dark='#251d1f';
- const sage='#4e897b',rib='#377365',thread='#6c9f8d',canvas='#dfc6a1',hem='#c8ae88',ivory='#ffefce',gum='#805442';
- // Relaxed knit pullover with ribbing, inset collar and woven trim.
- shape(pelvis,canvas,[[-9,8.9,6.5],[-6,14,8.4,.66],[-3,16.55,10.52,.9],[3,16.6,10.5,1],[8,15,9]],.87);
- shape(body,sage,[[.7,16.75,11.5],[2,17.2,11.7],[6,17.86,12.05],[10,17.5,11.8],[17,17.1,11.6],[30,18.3,12.6],[40,19,12.1],[45,18.6,10.7],[48,16.7,9],[51,8.7,7],[51.7,5,4]],.92);
- shape(pelvis,rib,[[-3.25,17.4,12.41],[-2.5,18.05,13.1],[1.4,18.25,13.1],[2.1,18.1,13.06]],.8);
- shape(pelvis,thread,[[-1.74,18.17,13.18],[-1.33,18.19,13.18]],.8);
- shape(pelvis,sage,[[1.22,18.16,13.02],[1.75,18.8,13.34],[4.4,18.95,13.6],[7,18.22,12.77],[9.7,17.16,11.46]],.81);
- box(pelvis,'#d3a061',-11,-.38,11.74,2.49,3.21,.46,.2,0,-.43);
- // Raglan seams, neck tape and a little sewn-on loop at the back.
- seam(body,rib,.25,[[-17,41,5],[-12,39.56,9.82],[0,39.03,12.27],[12,39.56,9.82],[17,41,5]]);
- seam(body,thread,.16,[[-17,41.52,5],[-12,40,9.78],[0,39.54,12.27],[12,40,9.78],[17,41.52,5]]);
- seam(body,thread,.44,[[0,43.45,11.44],[0,41.04,12.51],[0,38.39,12.12]]);
- shape(body,skin,[[48,6.1,5.7],[52,5.7,5.6],[58,5.6,5.4,-.9]]);
- shape(body,ivory,[[50,6.8,5.8],[52,7.3,6.5],[53,6.2,5.9]]);
- shape(body,rib,[[48.6,10,7.4],[49.3,10.1,7.8],[51.6,8.3,7.1],[52.2,7.4,6.6]]);
- // Face, ears and swept dark hair.
- shape(head,skin,[[.4,2,4,-3],[1,4.3,6.1,-2.7],[3,7.2,8,-2.2],[6,9.3,9.7,-1.4],[9,10.45,10.7,-.7],[13,10.7,11],[19,10.3,10.4],[23,8.4,8.6],[25,3,5]],.94);
- for(const s of [-1,1]){
-   oval(head,skin,10.3*s,9.3,.1,1.9,3,1.9);
-   oval(head,nose,10.92*s,9.4,-1.05,.95,1.75,1);
-   oval(head,dark,4.25*s,10.2,-10.83,1,1.68,.64,0,-s*.27);
-   oval(head,'#fff8e9',4.25*s-.25,10.81,-11.41,.27,.3,.2);
-   seam(head,hair,.45,[[s*2.5,13.57,-10.93],[s*4.6,14,-10.43],[s*6.5,13.37,-9.39]]);
- }
- oval(head,nose,0,8,-11,1.16,1.35,1.16);
- seam(head,'#834934',.24,[[-2,5.68,-10.86],[0,5.1,-10.76],[2,5.68,-10.86]]);
- // Comb the lower edge of the cap into a taper at the nape. Project
- // the curved highlights onto the same sections as the underlying mesh.
- const hairline=[[3.7,4,3.2,7.9],[5,6.9,5.3,6.35],[8,9.1,7.9,5.2],[11,10.9,9.26,4.15],[14,11.54,10.77,2.65],[17,11.8,12,.84],[19,11.9,12.6,0],[22,11.7,12,.16],[24,10.6,11.1,.23],[26,8.35,9.2,0,1],[27.4,5.6,6.7,.4,1.5],[28,1.8,2.6,.4,1.8]];
- shape(head,hair,hairline);
- for(const [k,start,end] of [[0,1,11],[1,1,9],[2,2,8],[3,4,10]]){
-   const path=[];
-   for(let i=start;i<=end;i++){
-     const t=Math.PI*i/12,y=17.8+2.32*k-3.6*Math.sin(t-.52*k)-3*Math.cos(t);
-     const n=hairline.findIndex(row=>row[0]>y),a=hairline[n-1],b=hairline[n];
-     const at=j=>THREE.MathUtils.lerp(a[j]||0,b[j]||0,(y-a[0])/(b[0]-a[0]));
-     path.push([at(1)*Math.cos(t)+at(4),y,at(2)*Math.sin(t)+at(3)])
-   }
-   seam(head,'#402d27',.34,path)
- }
- oval(head,lock,2.42,21.67,-8.34,10.26,4.93,5.1,-.08,.06,-.34);
- oval(head,hair,-7.8,19.8,-7.51,4.74,4.14,3.79,.1,-.32,.51);
- oval(head,lock,9.11,16.66,-3,3.28,6.97,5.39,.03,-.57,.18);
- oval(head,hair,-9.82,16.6,-2.83,2.63,6.8,5,.02,.51,-.2);
+ // Both outfits use the same joints and material. Only the vertex buffers are
+ // swapped, so changing the style preserves an in-progress stride or seat pose.
  const sides=[-1,1].map(s=>{
    const arm=group(body,s*18.8,41),elbow=group(arm,0,-27);
-   shape(arm,sage,[[-29,5.2,5.3],[-27,6.6,6.4],[-18,6.3,6.66],[-11,6.7,7.4],[-3,7.15,7.8],[1.2,6.7,7.37],[4.6,5.5,5.76],[6.6,3.7,4,-.3,-.67*s],[7.9,1,1,0,-1.7*s]]);
-   shape(arm,thread,[[-22.6,6.59,6.8],[-21.5,6.6,6.85]]);
-   shape(arm,ivory,[[-21.5,6.59,6.87],[-19.1,6.58,6.87]]);
-   shape(elbow,skin,[[-25,3.05,3.63],[-20,3.35,3.8],[-12,4.43,4.7],[-5,5.07,5.44],[0,4.52,5.26]]);
-   shape(elbow,sage,[[-8,5.19,5.7],[-6,6.1,6.35],[-2,6.56,6.64],[2,6.36,6.6],[4,4.8,5.6]]);
-   shape(elbow,rib,[[-9,5.22,5.46],[-8.5,5.96,6.08],[-5,6.42,6.48],[-4.38,5.81,5.95]]);
-   shape(elbow,skin,[[-37,1.1,1.38,-.34,-1.32*s],[-36,2.43,3.28,0,-.78*s],[-32,2.86,4.25],[-28,3.16,4.38],[-24,3,3.8],[-22,2.7,3.45]],.87);
-   oval(elbow,nose,-s*1.77,-30,-3.2,1.66,3.8,1.84,.4);
-   if(s===1){
-     shape(elbow,dark,[[-23.45,3.34,4.01],[-20.7,3.59,4.17]]);
-     box(elbow,'#aa8b68',3.6,-22.1,0,1.1,4.5,4.1,.53);
-     box(elbow,dark,4.12,-22.1,0,.51,3.92,3.6,.25)
-   }
    const leg=group(pelvis,s*8.45,0),calf=group(leg,0,-41),shoe=group(calf,0,-40.5);
-   shape(leg,canvas,[[-45,4.5,4.6],[-43,6.25,6.82],[-40,6.94,7.33],[-34,6.74,7.77],[-21,7.75,9.35],[-9,8.42,10.28,.12],[-5,8.25,9.93,.22],[-2,8,9,.36],[4,6,7.65,.37]],.92);
-   seam(leg,hem,.18,[[s*8.41,-7,.2],[s*8,-17,.3],[s*7.05,-31,.15],[s*6.92,-40,.05]]);
-   shape(calf,canvas,[[-37,4.83,5.27],[-34,5.91,6.2],[-30,5.53,6.3],[-19,6.49,7.1,.79],[-12,6.9,7.55,.84],[-4,6.78,7.02,.33],[0,6.91,7.44],[4,5.38,5.45]]);
-   shape(calf,hem,[[-37,5.36,5.69],[-36.36,5.82,6.47],[-33.41,6.09,6.59],[-33,5.84,6.14]]);
-   shape(shoe,ivory,[[0,4.4,4.72],[7,4.36,4.83]]);
-   box(shoe,gum,0,-5.6,-4.8,11.79,1.8,24.5,.88);
-   box(shoe,ivory,0,-4.22,-4.8,12.06,2.45,24.92,1.17);
-   shape(shoe,'#eee3cf',[[-3.59,5.78,12.12,-4.7],[-1.9,5.89,12.1,-4.7],[-.4,5.67,11.6,-4.5],[.8,5.4,9.84,-3.1],[3,5.13,6.35,.2],[4.87,4.94,5.87,.27]],.75);
-   box(shoe,sage,0,.12,6.51,6.3,6,1.78,.69,-.21);
-   for(const z of [-10,-7.8,-5.6])box(shoe,'#fff9ed',0,1.13+(10+z)*.52,z,6.25,.6,.87,.23,-.37);
-   return {s,arm,elbow,leg,calf,shoe}
+   const bare=group(shoe),shoes=group(shoe);
+   bare.visible=false;
+   return {s,arm,elbow,leg,calf,shoe,bare,shoes}
  });
- for(const [joint,batch] of parts){
-   const g=new THREE.BufferGeometry();
-   for(const [key,data] of [['position',batch.v],['normal',batch.n],['color',batch.c]])g.setAttribute(key,new THREE.Float32BufferAttribute(data,3));
-   g.setIndex(batch.i);
-   const mesh=new THREE.Mesh(g,fabric);
-   mesh.receiveShadow=true;
-   joint.add(mesh)
+ const joints=new Map(),outfits=new Map();
+ function setStyle(style){
+   const female=style==='female';
+   if(!outfits.has(female))outfits.set(female,makeOutfit(female));
+   for(const [joint,g] of outfits.get(female)){
+     let mesh=joints.get(joint);
+     if(mesh)mesh.geometry=g;
+     else{
+       mesh=new THREE.Mesh(g,fabric);
+       mesh.receiveShadow=true;
+       joints.set(joint,mesh);
+       joint.add(mesh)
+     }
+   }
+   for(const limb of sides)limb.arm.position.x=limb.s*(female?17.4:18.8)
  }
- parts.clear();
+ function makeOutfit(female){
+   const skin=female?'#dc986d':'#cf885e',nose=female?'#c17c5b':'#c87e56',hair=female?'#502c25':'#352624',lock=female?'#68382b':'#432f29',dark='#251d1f';
+   const knit=female?'#cd715d':'#4e897b',rib=female?'#a85648':'#377365',thread=female?'#ee9e78':'#6c9f8d';
+   const canvas=female?'#4d6072':'#dfc6a1',hem=female?'#748191':'#c8ae88',ivory='#ffefce',gum='#805442',gold='#e8ae55';
+   // Relaxed knit pullover with ribbing, inset collar and woven trim.
+   shape(pelvis,canvas,[[-9,8.9,6.5],[-6,14,8.4,.66],[-3,16.55,10.52,.9],[3,16.6,10.5,1],[8,15,9]],.87);
+   if(female){
+     shape(body,knit,[[1,17.42,12.3],[4,18.4,12.9],[8,17.55,12.2],[15,15.4,10.85],[21,14.8,10.5],[30,16.64,12.2,-.7],[37,17.08,12.1,-.45],[43,17.15,10.24],[47.2,15.5,8.4],[50,9.21,7],[51,6.65,5.98]],.92);
+   }else shape(body,knit,[[.7,16.75,11.5],[2,17.2,11.7],[6,17.86,12.05],[10,17.5,11.8],[17,17.1,11.6],[30,18.3,12.6],[40,19,12.1],[45,18.6,10.7],[48,16.7,9],[51,8.7,7],[51.7,5,4]],.92);
+   shape(pelvis,rib,[[-3.25,17.4,12.41],[-2.5,18.05,13.1],[1.4,18.25,13.1],[2.1,18.1,13.06]],.8);
+   shape(pelvis,thread,[[-1.74,18.17,13.18],[-1.33,18.19,13.18]],.8);
+   shape(pelvis,knit,[[1.22,18.16,13.02],[1.75,18.8,13.34],[4.4,18.95,13.6],[7,18.22,12.77],[9.7,17.16,11.46]],.81);
+   box(pelvis,'#d3a061',-11,-.38,11.74,2.49,3.21,.46,.2,0,-.43);
+   if(female){
+     // Peter Pan collar, covered buttons and two shoulder tucks.
+     shape(body,skin,[[46,5.52,5.31],[52,4.85,4.67],[58,4.96,5.09,-.9]]);
+     shape(body,ivory,[[48.4,10.6,8.44],[49,10.5,8.09],[50.5,8.8,7.29],[51.24,5.57,5.26]]);
+     for(const s of [-1,1]){
+       oval(body,ivory,4.85*s,47.24,-8.26,4.89,2.91,.86,.44,s*-.17,s*.39);
+       seam(body,rib,.24,[[6.32*s,46.52,8.38],[8.9*s,41.4,9.49],[10.37*s,38.7,9.51]]);
+     }
+     for(const [y,z] of [[42,-10.82],[36,-12.74],[30,-12.92]])oval(body,gold,0,y,z,.73,.75,.54);
+   }else{
+     // Raglan seams, neck tape and a little sewn-on loop at the back.
+     seam(body,rib,.25,[[-17,41,5],[-12,39.56,9.82],[0,39.03,12.27],[12,39.56,9.82],[17,41,5]]);
+     seam(body,thread,.16,[[-17,41.52,5],[-12,40,9.78],[0,39.54,12.27],[12,40,9.78],[17,41.52,5]]);
+     seam(body,thread,.44,[[0,43.45,11.44],[0,41.04,12.51],[0,38.39,12.12]]);
+     shape(body,skin,[[48,6.1,5.7],[52,5.7,5.6],[58,5.6,5.4,-.9]]);
+     shape(body,ivory,[[50,6.8,5.8],[52,7.3,6.5],[53,6.2,5.9]]);
+     shape(body,rib,[[48.6,10,7.4],[49.3,10.1,7.8],[51.6,8.3,7.1],[52.2,7.4,6.6]]);
+   }
+   // Face, ears and swept dark hair.
+   shape(head,skin,[[.4,2,4,-3],[1,4.3,6.1,-2.7],[3,7.2,8,-2.2],[6,9.3,9.7,-1.4],[9,10.45,10.7,-.7],[13,10.7,11],[19,10.3,10.4],[23,8.4,8.6],[25,3,5]],.94);
+   for(const s of [-1,1]){
+     oval(head,skin,10.3*s,9.3,.1,1.9,3,1.9);
+     oval(head,nose,10.92*s,9.4,-1.05,.95,1.75,1);
+     oval(head,dark,4.25*s,10.2,-10.83,1,1.68,.64,0,-s*.27);
+     oval(head,'#fff8e9',4.25*s-.25,10.81,-11.41,.27,.3,.2);
+     if(female){
+       oval(head,gold,s*11.49,6.57,-2.26,.91,1.04,.87);
+       seam(head,dark,.26,[[s*4.45,11.35,-11.07],[s*5.28,11.48,-10.63],[s*5.94,11.81,-10.37]]);
+     }
+     seam(head,hair,female?.34:.45,[[s*2.5,13.57,-10.93],[s*4.6,14,-10.43],[s*6.5,13.37,-9.39]]);
+   }
+   oval(head,nose,0,8,-11,1.16,1.35,1.16);
+   seam(head,female?'#aa453b':'#834934',female?.32:.24,[[-2,5.68,-10.86],[0,5.1,-10.76],[2,5.68,-10.86]]);
+   if(female){
+     // A short rounded bob lies close against the neck when reclining.
+     shape(head,hair,[[-8.7,4.7,2.59,10.08],[-7.4,9.28,4.36,9.62],[-3,12.38,5.88,8.44],[4.5,12.3,6.5,8.25],[10,12.06,8.59,5.92],[14,12.06,10.79,3.35],[17,12.29,12.09,1],[20,12.42,12.35,.29],[23,11.25,11.31,0],[25.4,9.12,9.43,0],[27.24,5.41,6.6,.05],[28,.87,2]],.93);
+     for(const s of [-1,1]){
+       shape(head,hair,[[-7.7,1,3.2,1.9,8.8*s],[-6.6,3.31,6.39,1,10.37*s],[-4,4.04,7.65,1.56,10.47*s],[0,3.9,8.1,2.56,10.14*s],[5,2.92,5.15,4.1,9.56*s],[11,2.86,5.39,3.44,9.57*s],[17,3.52,8.42,-.69,8.87*s],[20,2.91,6.63,-1.68,8.46*s]]);
+       oval(head,lock,s*9.6,15.75,-6.31,2.22,7.79,3.18,.14,-s*.58,-s*.26);
+       seam(head,lock,.31,[[s*8,22.3,8.18],[s*10.12,14,9.69],[s*11.62,5.2,10.78],[s*11.15,-4.5,10.79]]);
+     }
+     oval(head,lock,3.43,20.39,-8.8,9.05,4.82,4.56,.04,.16,-.46);
+     oval(head,hair,-6.88,19.09,-7.4,6.17,4.7,4.11,.04,-.2,.7);
+     // Half-up twist and a little gold clip.
+     for(const s of [-1,1]){
+       seam(head,'#603327',1.71,[[s*10.1,17,6.34],[s*8.41,14.1,10.09],[s*4.5,12.84,12.49],[0,12,13]]);
+       seam(head,lock,.37,[[s*10.8,16.6,7.64],[s*8.41,13.78,11.86],[s*4.5,12.54,14.17],[0,11.67,14.67]]);
+     }
+     box(head,gold,0,12.2,14.69,7.55,1.69,.74,.37);
+     oval(head,ivory,0,12.2,15.03,.84,.83,.36);
+   }else{
+     // Comb the lower edge of the cap into a taper at the nape. Project
+     // the curved highlights onto the same sections as the underlying mesh.
+     const hairline=[[3.7,4,3.2,7.9],[5,6.9,5.3,6.35],[8,9.1,7.9,5.2],[11,10.9,9.26,4.15],[14,11.54,10.77,2.65],[17,11.8,12,.84],[19,11.9,12.6,0],[22,11.7,12,.16],[24,10.6,11.1,.23],[26,8.35,9.2,0,1],[27.4,5.6,6.7,.4,1.5],[28,1.8,2.6,.4,1.8]];
+     shape(head,hair,hairline);
+     for(const [k,start,end] of [[0,1,11],[1,1,9],[2,2,8],[3,4,10]]){
+       const path=[];
+       for(let i=start;i<=end;i++){
+         const t=Math.PI*i/12,y=17.8+2.32*k-3.6*Math.sin(t-.52*k)-3*Math.cos(t);
+         const n=hairline.findIndex(row=>row[0]>y),a=hairline[n-1],b=hairline[n];
+         const at=j=>THREE.MathUtils.lerp(a[j]||0,b[j]||0,(y-a[0])/(b[0]-a[0]));
+         path.push([at(1)*Math.cos(t)+at(4),y,at(2)*Math.sin(t)+at(3)])
+       }
+       seam(head,'#402d27',.34,path)
+     }
+     oval(head,lock,2.42,21.67,-8.34,10.26,4.93,5.1,-.08,.06,-.34);
+     oval(head,hair,-7.8,19.8,-7.51,4.74,4.14,3.79,.1,-.32,.51);
+     oval(head,lock,9.11,16.66,-3,3.28,6.97,5.39,.03,-.57,.18);
+     oval(head,hair,-9.82,16.6,-2.83,2.63,6.8,5,.02,.51,-.2);
+   }
+   for(const {s,arm,elbow,leg,calf,shoe,shoes,bare} of sides){
+     if(female){
+       shape(arm,skin,[[-30,3.56,3.8],[-27,4.45,4.88],[-19,4.9,5.3],[-10,5.42,5.65]]);
+       shape(arm,knit,[[-17.3,5.65,6],[-15.4,6.3,6.67],[-10.8,7.45,7.74],[-5,7.43,7.89],[.5,6.65,7.02],[4,5.29,5.72],[6.22,2.68,3.53,0,-.77*s],[7,.63,.71,0,-1.57*s]]);
+       shape(arm,rib,[[-18.43,5.67,6.09],[-18,6.21,6.5],[-14.56,6.61,6.87],[-14.1,6.42,6.84]]);
+       shape(arm,ivory,[[-17.42,6.35,6.65],[-16.53,6.51,6.79]]);
+     }else{
+       shape(arm,knit,[[-29,5.2,5.3],[-27,6.6,6.4],[-18,6.3,6.66],[-11,6.7,7.4],[-3,7.15,7.8],[1.2,6.7,7.37],[4.6,5.5,5.76],[6.6,3.7,4,-.3,-.67*s],[7.9,1,1,0,-1.7*s]]);
+       shape(arm,thread,[[-22.6,6.59,6.8],[-21.5,6.6,6.85]]);
+       shape(arm,ivory,[[-21.5,6.59,6.87],[-19.1,6.58,6.87]]);
+     }
+     shape(elbow,skin,[[-25,3.05,3.63],[-20,3.35,3.8],[-12,4.43,4.7],[-5,5.07,5.44],[0,4.52,5.26]]);
+     if(female){
+       oval(elbow,skin,0,.1,0,5.026,4.85,5.45);
+       if(s===-1)shape(elbow,gold,[[-23,3.62,4.3],[-21.6,3.71,4.39]]);
+     }else{
+       shape(elbow,knit,[[-8,5.19,5.7],[-6,6.1,6.35],[-2,6.56,6.64],[2,6.36,6.6],[4,4.8,5.6]]);
+       shape(elbow,rib,[[-9,5.22,5.46],[-8.5,5.96,6.08],[-5,6.42,6.48],[-4.38,5.81,5.95]]);
+     }
+     shape(elbow,skin,[[-37,1.1,1.38,-.34,-1.32*s],[-36,2.43,3.28,0,-.78*s],[-32,2.86,4.25],[-28,3.16,4.38],[-24,3,3.8],[-22,2.7,3.45]],.87);
+     oval(elbow,nose,-s*1.77,-30,-3.2,1.66,3.8,1.84,.4);
+     if(s===1){
+       shape(elbow,dark,[[-23.45,3.34,4.01],[-20.7,3.59,4.17]]);
+       box(elbow,'#aa8b68',3.6,-22.1,0,1.1,4.5,4.1,.53);
+       box(elbow,dark,4.12,-22.1,0,.51,3.92,3.6,.25)
+     }
+     shape(leg,canvas,[[-45,4.5,4.6],[-43,6.25,6.82],[-40,6.94,7.33],[-34,6.74,7.77],[-21,7.75,9.35],[-9,8.42,10.28,.12],[-5,8.25,9.93,.22],[-2,8,9,.36],[4,6,7.65,.37]],.92);
+     seam(leg,hem,.18,[[s*8.41,-7,.2],[s*8,-17,.3],[s*7.05,-31,.15],[s*6.92,-40,.05]]);
+     shape(calf,canvas,[[-37,4.83,5.27],[-34,5.91,6.2],[-30,5.53,6.3],[-19,6.49,7.1,.79],[-12,6.9,7.55,.84],[-4,6.78,7.02,.33],[0,6.91,7.44],[4,5.38,5.45]]);
+     shape(calf,hem,[[-37,5.36,5.69],[-36.36,5.82,6.47],[-33.41,6.09,6.59],[-33,5.84,6.14]]);
+     shape(shoe,ivory,[[0,4.4,4.72],[7,4.36,4.83]]);
+     // Keep the socked foot on the ankle pivot for lying down.
+     shape(bare,ivory,[[-5.4,3.89,9.25,-4.35],[-4.68,5.07,11.05,-4.52],[-2,5.28,11.44,-4.57],[-.35,5.07,10.39,-4.61],[1.7,4.27,5.19,-.24],[3.69,4.21,4.41]],.8);
+     shape(bare,hem,[[-4.9,4.71,5.16,.92],[-2.53,4.96,5.5,.92],[.2,4.49,4.77,.39]]);
+     box(shoes,gum,0,-5.6,-4.8,11.79,1.8,24.5,.88);
+     box(shoes,ivory,0,-4.22,-4.8,12.06,2.45,24.92,1.17);
+     shape(shoes,'#eee3cf',[[-3.59,5.78,12.12,-4.7],[-1.9,5.89,12.1,-4.7],[-.4,5.67,11.6,-4.5],[.8,5.4,9.84,-3.1],[3,5.13,6.35,.2],[4.87,4.94,5.87,.27]],.75);
+     box(shoes,knit,0,.12,6.51,6.3,6,1.78,.69,-.21);
+     for(const z of [-10,-7.8,-5.6])box(shoes,'#fff9ed',0,1.13+(10+z)*.52,z,6.25,.6,.87,.23,-.37);
+   }
+   const geometry=new Map();
+   for(const [joint,batch] of parts){
+     const g=new THREE.BufferGeometry();
+     for(const [key,data] of [['position',batch.v],['normal',batch.n],['color',batch.c]])g.setAttribute(key,new THREE.Float32BufferAttribute(data,3));
+     g.setIndex(batch.i);
+     geometry.set(joint,g)
+   }
+   parts.clear();
+   if(female)for(const {arm,elbow,leg,calf,shoe,shoes,bare} of sides){
+     geometry.get(arm).scale(.94,1,.94);geometry.get(elbow).scale(.88,1,.88);
+     geometry.get(leg).scale(.98,1,.98);geometry.get(calf).scale(.92,1,.92);
+     for(const joint of [shoe,shoes,bare])geometry.get(joint).scale(.92,1,.95)
+   }
+   return geometry
+ }
+ setStyle('male');
  // Project two contact shadows under moving feet, plus soft ambient shade.
  const ink=document.createElement('canvas');ink.width=ink.height=64;
  const pen=ink.getContext('2d'),radial=pen.createRadialGradient(32,32,0,32,32,32);
@@ -13255,6 +13570,19 @@ function createWalkerModel(){
  // One cycle is two steps over 125 cm. Solve each knee from the heel
  // position so the planted foot tracks the floor and the other clears it.
  function pose(phase,amount){
+   if(resting){
+     resting=false;
+     root.rotation.x=root.rotation.z=0;
+     pelvis.rotation.set(0,0,0);
+     shade.position.set(0,.33,0);shade.material.opacity=.23;
+     for(const sh of [shade,...sides.map(l=>l.shade)]){
+       sh.visible=true;sh.scale.set(1,1,1);sh.rotation.set(-Math.PI/2,0,0)
+     }
+     for(const {leg,calf,shoe,shoes,bare} of sides){
+       for(const joint of [leg,calf,shoe])joint.rotation.set(0,0,0);
+       shoes.visible=true;bare.visible=false
+     }
+   }
    const tau=Math.PI*2,cycle=(phase/tau%1+1)%1;
    const weight=Math.sin(phase)*amount,reach=Math.cos(phase)*amount;
    pelvis.position.set(1.49*weight,88-1.8*amount-4.96*reach*reach,0);
@@ -13279,14 +13607,16 @@ function createWalkerModel(){
      limb.shade.material.opacity=.47/(1+lift*.42)
    }
  }
+ let resting=false;
+ const rest=createWalkerRest({root,pelvis,body,head,sides,shade,shadow});
  pose(0,0);
- return {root,pose}
+ return {root,pose,setStyle,rest(state){resting=true;return rest(state)}}
 }
 
 // One foot position and heading for navigation, the floor map, and both cameras.
 // The model's native units are cm. The flat uses 96 plan units per metre.
 const walker={
- enabled:false,height:170,model:createWalkerModel(),direction:0,phase:0,weight:0,
+ enabled:false,style:'male',height:170,model:createWalkerModel(),direction:0,phase:0,weight:0,
  snap:true,clearance:0
 };
 walker.model.root.visible=false;
@@ -13300,12 +13630,38 @@ function setSizePanel(open){
  $('walkerSize').setAttribute('aria-expanded',open);
  if(open)clearKeys()
 }
+// The same small portraits mark the style selector and the current character.
+function portrait(female){
+ const hair=female?'#582f27':'#362722';
+ return `<svg class="portrait" viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="none">
+   <circle cx="16" cy="16" r="16" fill="${female?'#ffe6cc':'#deecdd'}"/>
+   <path d="M4.8 27.4q1-5.8 11.2-5.8t11.2 5.8a16 16 0 0 1-22.4 0" fill="${female?'#bf6555':'#458374'}"/>
+   ${female?'<path d="M6 14Q6 3 16 3t10 11l1 10q-7 1-11-3-4 4-11 3Z" fill="#582f27"/><ellipse cx="16" cy="23.5" rx="5.6" ry="2.3" fill="#fff1cc"/>':''}
+   <rect x="8.6" y="6.7" width="14.8" height="16.5" rx="7" fill="#dc976b"/>
+   <path d="${female?'M7 17C4 0 28-2 25 17L21 10Q16 14 10 13Z':'M8 16Q2 5 11 5C21-1 28 8 24 16L21 10Q16 14 10 12Z'}" fill="${hair}"/>
+   <g fill="#382528"><circle cx="13" cy="16" r=".95"/><circle cx="19" cy="16" r=".95"/></g>
+   <path d="M14.6 19q1.4 1.35 2.8 0" fill="none" stroke="#7a402e" stroke-width="1.1" stroke-linecap="round"/></svg>`
+}
+function changeCharacter(style){
+ walker.style=style==='female'?'female':'male';
+ walker.model.setStyle(walker.style);
+ const female=walker.style==='female';
+ $('styleFemale').setAttribute('aria-pressed',female);
+ $('styleMale').setAttribute('aria-pressed',!female);
+ $('walkerSize').querySelector('svg')?.remove();
+ $('walkerSize').insertAdjacentHTML('afterbegin',portrait(female));
+ changeHeight(walker.height)
+}
+for(const [id,style] of [['styleMale','male'],['styleFemale','female']]){
+ $(id).insertAdjacentHTML('afterbegin',portrait(style==='female'));
+ $(id).onclick=()=>changeCharacter(style)
+}
 function changeHeight(value){
  const cm=walker.height=THREE.MathUtils.clamp(Math.round(value),100,210);
  $('walkerHeight').value=cm;
  $('walkerHeight').setAttribute('aria-valuetext',cm+' centimetres');
  $('sizeNumber').value=$('walkerSize').querySelector('span').textContent=cm+' cm';
- $('walkerSize').setAttribute('aria-label','Adjust character height, '+cm+' centimetres');
+ $('walkerSize').setAttribute('aria-label','Choose character and height, '+walker.style+', '+cm+' centimetres');
  $('heightDown').disabled=cm===100;$('heightUp').disabled=cm===210;
  walker.model.root.scale.setScalar(cm*.96/170);
  request()
@@ -13335,6 +13691,7 @@ $('walkerHeight').oninput=e=>changeHeight(e.target.valueAsNumber);
 document.addEventListener('pointerdown',e=>{
  if(!$('sizePanel').hidden&&!e.target.closest('#sizePanel,#walkerSize'))setSizePanel(false)
 });
+changeCharacter(config.walkerStyle);
 changeHeight(Number.isFinite(config.walkerHeight)?config.walkerHeight:170);
 
 // Some reference photos are taken right against the wall or above a mattress.
@@ -13355,10 +13712,17 @@ function settleWalker(){
 }
 function walkCharacter(dt){
  const {model}=walker;
- model.root.visible=walkerOnFoot();
+ model.root.visible=walking&&walker.enabled&&!inVR;
  if(!model.root.visible){
    walker.snap=true;
    if(!$('sizePanel').hidden)setSizePanel(false);
+   return
+ }
+ if(walkSeat){
+   const progress=reduced?1:THREE.MathUtils.smoothstep(performance.now()-walkSeat.start,0,420);
+   model.rest({key:walkSeat.key,seat:vrSeatInfo(walkSeat.key),scale:model.root.scale.y,progress});
+   if(progress<1)request();
+   walker.snap=true;
    return
  }
  settleWalker();
@@ -13425,6 +13789,143 @@ function followCharacter(dt){
  eye.updateProjectionMatrix();
  eye.projectionMatrix.elements[9]=2*(center-elevation)/span;
  eye.projectionMatrixInverse.copy(eye.projectionMatrix).invert()
+}
+
+// Seat-specific clearances are temporary. Leave the original positions intact
+// for the floor plan, the colour editor and subsequent furniture animations.
+const seatOffsets=[];
+function prepareSeat(key){
+ const chair=key?.startsWith('dining-')?Number(key.slice(7)):0;
+ if(occupiedChair!==chair){
+   occupiedChair=chair;
+   placeDining(hosting.table.t)
+ }
+ for(const [mesh,base] of seatOffsets)mesh.position.copy(base);
+ seatOffsets.length=0;
+ function move(mesh,x,z){
+   seatOffsets.push([mesh,mesh.position.clone()]);
+   mesh.position.x+=x;mesh.position.z+=z
+ }
+ if(key==='guest'){
+   const cushion=bedSubject().group.children.find(m=>m.userData.guestAccent);
+   move(cushion,893-cushion.position.x,222-cushion.position.z)
+ }
+ if(key==='vanity')move(pieces.find(o=>o.name==='Vanity ottoman').group,0,46);
+ if(key==='nursing'){
+   for(const m of pieces.find(o=>o.name==='Nursing chair').group.children){
+     if(m.userData.lumbar)move(m,2.4,-10.7);
+     if(m.userData.footrest)move(m,0,32)
+   }
+ }
+ renderer.shadowMap.needsUpdate=true
+}
+// Camera offsets are independent of the visitor's line of sight. Switching
+// to eye level still looks at the TV, desk or table after a full orbit.
+function restView(key){
+ const dining=key.startsWith('dining-');
+ const [angle,elevation]=dining?[Number(key.slice(7))<5?156:-156,27]:({
+   sofa:[44,20],pc:[-59,22],woosa:[26,34],guest:[-21,35],trundle:[-36,49],
+   'settee-left':[-39,21],'settee-right':[-39,21],nursing:[25,23],vanity:[-67,29]
+ })[key];
+ return {angle:angle*rad,elevation:elevation*rad}
+}
+const seatRooms={
+ 'Living room':[100,305,673,647],Study:[417,202,671,382],
+ 'Bedroom 2':[698,209,953,502],'Dining area':[316,482,610,790],
+ 'Main bedroom':[978,209,1235,620]
+};
+const restTarget=new THREE.Vector3();
+function followRestingCharacter(){
+ const {key,room,orbit}=walkSeat,model=walker.model.root,k=model.scale.y;
+ const main=key==='woosa',bed=main||key==='guest'||key==='trundle';
+ const [l,n,r,s]=seatRooms[room];
+ const north=key.startsWith('settee-')?436:n;
+ const {sin,cos,min,max,abs}=Math;
+ const dx=sin(orbit.angle),dz=cos(orbit.angle);
+ const target=restTarget.copy(model.position);
+ if(bed){
+   target.y+=k*(5+(main?25*mattressPose[0]:0));
+   if(main)target.x+=4+7*mattressPose[0]
+ }else{
+   target.y+=k*22;
+   target.x+=sin(vrSeatInfo(key).yaw)*13*k;
+   target.z-=cos(vrSeatInfo(key).yaw)*13*k
+ }
+ // Lift over the character when the orbit reaches a wall. Keep both the
+ // camera and the near plane inside the room, even beside a window.
+ let radius=min(dx?(dx>0?r-target.x:l-target.x)/dx:Infinity,dz?(dz>0?s-target.z:north-target.z)/dz:Infinity);
+ if(key==='trundle'||key==='guest')radius=min(radius,dz>0?(445-target.z)/dz:Infinity);
+ if(main)radius=min(radius,dz>0?(450-target.z)/dz:Infinity);
+ const dist=bed?221:192;
+ const rise=min(233-target.y,max(dist*sin(orbit.elevation),Math.sqrt(max(0,dist*dist-radius*radius))*.73));
+ const run=max(6,min(dist*cos(orbit.elevation),radius));
+ eye.position.set(target.x+dx*run,target.y+rise,target.z+dz*run);
+ eye.lookAt(target);
+ const distance=eye.position.distanceTo(target);
+ const height=bed?max(166,175*k):max(141,88+113*k);
+ const width=bed?max(145,171*k*(.5+.5*abs(dz))+58):max(84,84*k+24);
+ frameRestingModel(model,max(height,width/eye.aspect)/distance,bed)
+}
+
+// Fit the silhouette inside the controls without shifting the furniture.
+// Sample the joint meshes in camera space including the moving footrest pose.
+const restMatrix=new THREE.Matrix4(),restPoint=new THREE.Vector3();
+function frameRestingModel(model,span,lying){
+ model.updateMatrixWorld(true);
+ eye.updateMatrixWorld();
+ let l=Infinity,r=-Infinity,b=Infinity,t=-Infinity;
+ model.traverseVisible(m=>{
+   if(!m.isMesh||m.geometry.type==='PlaneGeometry')return;
+   const p=m.geometry.attributes.position;
+   restMatrix.multiplyMatrices(eye.matrixWorldInverse,m.matrixWorld);
+   const stride=Math.max(1,Math.floor(p.count/180));
+   for(let i=0;i<p.count;i+=stride){
+     const v=restPoint.fromBufferAttribute(p,i).applyMatrix4(restMatrix);
+     const x=-v.x/v.z,y=-v.y/v.z;
+     l=Math.min(l,x);r=Math.max(r,x);b=Math.min(b,y);t=Math.max(t,y)
+   }
+ });
+ const vertical=lying?.68:.74;
+ span=Math.max(span,(r-l)/(.84*eye.aspect),(t-b)/vertical);
+ eye.near=1.6;
+ eye.fov=2*Math.atan(span*.5)/rad;
+ eye.updateProjectionMatrix();
+ eye.projectionMatrix.elements[8]=(r+l)/(span*eye.aspect);
+ eye.projectionMatrix.elements[9]=(t+b)/span;
+ eye.projectionMatrixInverse.copy(eye.projectionMatrix).invert()
+}
+// Keep a touch-sized alternative to picking small chair or mattress meshes.
+const restAction=$('restAction');
+restAction.onclick=()=>walkSit(restAction.dataset.key);
+function sameSeatArea(a,b){
+ return a===b||a==='Living room'&&b==='Dining area'||a==='Dining area'&&b==='Living room'
+}
+function suggestRest(){
+ let best=null,score=1.25;
+ if(walkerOnFoot()){
+   const room=locate(posX,posZ);
+   for(const option of seatViews.children){
+     const key=option.value.slice(5),seat=vrSeatInfo(key);
+     if(!seat||!sameSeatArea(room,seat.room))continue;
+     const bed=seat.type==='lie';
+     const x=bed?(key==='woosa'?1080:854):seat.x;
+     const z=seat.z;
+     const dist=Math.hypot(x-posX,z-posZ);
+     const ahead=(x-posX)*Math.sin(yaw)-(z-posZ)*Math.cos(yaw);
+     if(dist>(bed?280:235)||ahead< -12)continue;
+     const p=restTarget.set(x,bed?seat.y-14:57,z).project(eye);
+     if(p.z< -1||p.z>1||Math.abs(p.x)>1.05||Math.abs(p.y)>1)continue;
+     // A bed straight ahead should win over a stool off to the side.
+     const rank=dist/400+Math.abs(p.x)*.45+.7*(1-ahead/Math.max(1,dist));
+     if(rank<score){best=key;score=rank}
+   }
+ }
+ if(best&&restAction.dataset.key!==best){
+   const seat=vrSeatInfo(best);
+   restAction.dataset.key=best;
+   restAction.innerHTML=icons[seat.type==='lie'?'bed-double':'chair']+'<span>'+(seat.title||'Sit · '+seat.name.split(' · ')[0])+'</span>'
+ }
+ if(restAction.hidden!==!best)restAction.hidden=!best
 }
 
 const ctrl={},markers=[],moods=[],levelsBeforeOff={};
@@ -13930,7 +14431,7 @@ function realBedding(detail,swap){
   }
   beds[0].children.filter(m=>m.userData.woosaPillow).forEach((m,i)=>cushion(m,44,16.5,77,1.8+i*2.9));
   cushion(at(1,921,64)[0],39,19,65,4.1);
-  cushion(at(1,901,73)[0],26,12,29,2.7);
+  cushion(beds[1].children.find(m=>m.userData.guestAccent),26,12,29,2.7);
   const lowerPillow=beds[2].children.find(m=>m.userData.rise);
   cushion(lowerPillow,36,9,59,2,true);
 
