@@ -1491,7 +1491,7 @@ body:not(.walking) #bathGuide,.walking #bathGuide:not([hidden])~#gallery{display
  <div class="bedHeading">
   <h2 id="bedTitle">Woosa bed</h2>
   <button id="closeBedPanel" data-icon="x" aria-label="Close bed controls" title="Close bed controls"></button>
-  <p>210 cm wide <span>×</span> 200 cm long</p>
+  <p>Frame 210 cm wide<br>Est. length <span>·</span> 211 cm overall<br>Est. mattress <span>·</span> 190 cm long</p>
  </div>
  <div class="bedPoses" role="group" aria-label="Bed position">
   <button data-pose="flat" aria-pressed="true">
@@ -1729,13 +1729,15 @@ body:not(.walking) #bathGuide,.walking #bathGuide:not([hidden])~#gallery{display
 <tr><td>Common bath</td><td>1.85 × 1.75 m</td></tr>
 <tr><td>Main bath</td><td>2.25 × 1.75 m</td></tr>
 <tr><td>Dining table · 4 or 8 seats</td><td>1.60 or 2.35 × 0.80 m</td></tr>
-<tr><td>Woosa bed · width × length</td><td>2.1 × 2.0 m</td></tr>
+<tr><td>Woosa frame · width</td><td>2.10 m</td></tr>
+<tr><td>Woosa frame · estimated length</td><td>2.11 m</td></tr>
+<tr><td>Mattress · estimated width × length</td><td>1.92 × 1.90 m</td></tr>
 <tr><td>Kitchen and yard</td><td>4.4 × 2.3 m</td></tr>
 <tr><td>Household shelter</td><td>1.25 × 2.3 m</td></tr>
 </tbody></table>
 <p>Room sizes are estimates from the drawing scale. The model follows the supplied renovation plan at about 96 pixels per metre. Cutaway walls are about 0.87 m tall. Verify measurements on site before fitting furniture.</p>
 <p>The walkthrough uses an estimated 2.6 m ceiling. Camera angles are matched by eye to the 14 references.</p>
-<p>The master bed uses your overall footprint and a single adjustable platform. The backrest, knee bend and lift travel are illustrative. The side rails and storage depth follow <a href="https://woosasleep.co/products/storage-adjustable-base" target="_blank" rel="noopener">Woosa’s specifications ↗</a>.</p>
+<p>The 210 cm width includes the bed frame. The model uses a 190 cm mattress length and allows 21 cm for the headboard, foot rail and clearance. These lengths are estimates based on <a href="https://woosasleep.co/products/storage-adjustable-base" target="_blank" rel="noopener">Woosa’s standard base ↗</a>. The adjustable platform and storage lift illustrate how the bed moves.</p>
 <p><b>Bathroom windows</b><br>The <a href="https://assets.hdb.gov.sg/residential/buying-a-flat/finding-a-flat/sales-brochure/23OCTBTO_pdf_selection/verandah_@_kallang.pdf#page=16" target="_blank" rel="noopener">HDB block plan</a> suggests openings about 45 cm wide in the common bath and 80 cm in the main bath. The 1.6 m sill, top-hung frosted panes and <a href="https://www.kdk.sg/blogs/article/why-do-you-need-a-ventilating-fan-in-your-bathroom" target="_blank" rel="noopener">150 mm window fans</a> are design estimates. Tap a window to switch its fan.</p>
 <p><b>Courtyard view</b><br>The main windows face roughly south-southeast. Block 116B is about 30–35 m away to the right, with 116A farther left. The model uses the site plan and a 2.8 m floor spacing. Distances, finishes and planting are estimates.</p>
 <a href="https://assets.hdb.gov.sg/residential/buying-a-flat/finding-a-flat/sales-brochure/23OCTBTO_pdf_selection/verandah_@_kallang.pdf#page=9" target="_blank" rel="noopener">HDB site plan · pp. 15–16 ↗</a><br>
@@ -6777,15 +6779,19 @@ function packMasterBed(){
   cord(spiral,.24,'#b77d6e');
 }
 
-// Outer footprint in the supplied orientation. The pillow end faces the
-// partition, so width runs along Z and head-to-foot length runs along X.
-const mainBedPlan={head:975,near:205,width:210*.96,length:200*.96};
+// Only the full frame width (Z) is confirmed. Estimate the length along X
+// from a standard 190 cm mattress, with 1 cm clearance at each end.
+const mainBedPlan={head:975,near:205,width:210*.96,headboard:12*.96,rail:7*.96,
+ endGap:1*.96,sideGap:2*.96,mattressLength:190*.96};
+const mattressStart=mainBedPlan.head+mainBedPlan.headboard+mainBedPlan.endGap;
+const mattressEnd=mattressStart+mainBedPlan.mattressLength;
+mainBedPlan.length=mainBedPlan.headboard+mainBedPlan.rail+2*mainBedPlan.endGap+mainBedPlan.mattressLength;
 const bedBounds=[mainBedPlan.head,mainBedPlan.near,mainBedPlan.head+mainBedPlan.length,mainBedPlan.near+mainBedPlan.width];
 const mainBedCenterZ=(bedBounds[1]+bedBounds[3])/2;
 let poseMasterBed;
 function buildMasterBed(linen,brass,goldLight,milkLight){
  const [head,near,foot,far]=bedBounds,mid=mainBedCenterZ,span=far-near;
- const board=head+12*.96,inFoot=foot-7*.96,rim=7*.96;
+ const rim=mainBedPlan.rail,board=head+mainBedPlan.headboard,inFoot=foot-rim;
  const railTop=42*.96,storageFloor=11.8,deckY=storageFloor+20*.96;
  const upholstery=item('Main bedroom','Woosa bed','bed','#c7ad90');
  upholstery.map=linen;
@@ -6879,7 +6885,8 @@ function buildMasterBed(linen,brass,goldLight,milkLight){
   if(soft)g.computeVertexNormals();
   return skin(g,x,y,z,mat)
  }
- const first=989,last=1157,deckMid=(first+last)*.5,sleepWidth=span-2*rim-4;
+ const first=mattressStart,last=mattressEnd,deckMid=(first+last)*.5;
+ const sleepWidth=span-2*(rim+mainBedPlan.sideGap);
  // Black articulated decks, cross members and the visible undercarriage.
  for(const [a,b] of [[first,1036],[1036,1060],[1060,1082],[1082,1115],[1115,last]]){
   padded((a+b)/2,37.3,mid,b-a-.4,5.1,sleepWidth,1.1,charcoal);
@@ -6893,7 +6900,7 @@ function buildMasterBed(linen,brass,goldLight,milkLight){
   return mesh
  }
  mount(box(deckMid,32.85,mid,last-first,1.85,sleepWidth,'#39383d',.82));
- for(const x of [995,1056,1081,1114,1152])mount(box(x,31.63,mid,3.2,1.24,sleepWidth-10,hardware,.47));
+ for(const x of [first+6,1056,1081,1114,last-5])mount(box(x,31.63,mid,3.2,1.24,sleepWidth-10,hardware,.47));
  for(const z of [mid-69,mid+69]){
   for(const [base,end] of [[1041,1007],[1085,1111]]){
    const motor=cyl(0,0,0,1.81,1.81,1,charcoal,12);
@@ -6914,30 +6921,32 @@ function buildMasterBed(linen,brass,goldLight,milkLight){
  // Sewn mattress, folded duvet and a warm woven throw folded over the foot.
  padded(deckMid,49.5,mid,last-first,20,sleepWidth,5.25,cream);
  for(const y of [42.2,57.1])padded(deckMid,y,mid,last-first-.3,1.1,sleepWidth+.3,.5,piping);
- padded(1095,62.6,mid,125,9.6,sleepWidth+3,4.6,cream,.79);
+ const duvetStart=1032.5,duvetEnd=last+.5;
+ const throwStart=1088.5,throwEnd=last-5.5,throwMid=(throwStart+throwEnd)/2,throwLength=throwEnd-throwStart;
+ padded((duvetStart+duvetEnd)/2,62.6,mid,duvetEnd-duvetStart,9.6,sleepWidth+3,4.6,cream,.79);
  padded(1045,67.4,mid,23,5.9,sleepWidth+2,2.88,oat,.83);
  padded(1056,68.8,mid,1.25,2.3,sleepWidth,.57,piping,.78);
- padded(1120,69.35,mid,63,5.65,span-3.8,2.79,upholstery,1);
+ padded(throwMid,69.35,mid,throwLength,5.65,span-3.8,2.79,upholstery,1);
  padded(1095,72.1,mid,13,3.7,span-4.4,1.82,upholstery,1);
  for(const sign of [-1,1]){
   const pillow=box(1017,67,mid+sign*45,44,16.5,77,cream,8.1);
   pillow.userData.woosaPillow=true;
   pillows.push({pillow,x:1017,y:67,yaw:sign*.043});
   const side=mid+sign*(span/2-3.86);
-  padded(1120,59,side,62.8,24,4.6,2.23,upholstery,1.15);
-  for(const y of [49.1,51.3])padded(1120,y,side+sign*2.27,61,.86,.64,.3,piping,1);
-  for(const x of [1092,1095,1143,1146])padded(x,72.05,mid,1.14,.65,span-8,.29,piping,.97)
+  padded(throwMid,59,side,throwLength-.2,24,4.6,2.23,upholstery,1.15);
+  for(const y of [49.1,51.3])padded(throwMid,y,side+sign*2.27,throwLength-2,.86,.64,.3,piping,1);
  }
+ for(const x of [1092,1095,throwEnd-8.5,throwEnd-5.5])padded(x,72.05,mid,1.14,.65,span-8,.29,piping,.97);
  // Leather lift tab. It is also a direct target in cutaway and first person.
- const pull=padded(1158.7,42.8,mid,4,5.6,15,1.75,leather);
+ const pull=padded(last+1.7,42.8,mid,4,5.6,15,1.75,leather);
  pull.userData.bedPull=true;
  for(const sign of [-1,1]){
-  const clip=padded(1159.9,43.65,mid+sign*4.9,1.8,3.3,1.7,.84,brass);
+  const clip=padded(last+2.9,43.65,mid+sign*4.9,1.8,3.3,1.7,.84,brass);
   clip.userData.bedPull=true
  }
  // The sleeping surface curves about its neutral axis. Integrating its unit
  // tangent keeps its length constant, with a fixed seat between back and legs.
- const N=421,origin=970,anchor=(1070-origin)*2;
+ const origin=head-5,N=Math.ceil((foot-origin)*2)+2,anchor=(1070-origin)*2;
  const pathX=new Float32Array(N),pathY=new Float32Array(N),cos=new Float32Array(N),sin=new Float32Array(N);
  const rad=Math.PI/180,blend=THREE.MathUtils.smoothstep;
  const up=new THREE.Vector3(0,1,0),v=new THREE.Vector3();
@@ -11842,8 +11851,13 @@ function animateMasterBed(t){
  }while(masterMotion.length);
  poseMasterBed(...mattressPose)
 }
+function thirdPersonFootView(){
+ // Stand between the extended frame and TV, just past the mattress corner.
+ station([(bedBounds[2]+mainTVScreen.position.x)/2,bedBounds[3]+14,1050,330,115,-31,87])
+}
 function faceMasterBed(){
  // Use the side aisle to inspect the curves and the foot aisle to see into the box.
+ if(bedState.storage&&walker.enabled)return thirdPersonFootView();
  station(bedState.storage?[1225,396,1091,307,101,-19,87]:[1010,555,1073,308,152,-21,71])
 }
 function setBedPanel(open){
@@ -11896,6 +11910,7 @@ $('furnitureTab').addEventListener('click',()=>{if(bedPanelOpen)setBedPanel(fals
 $('closeBedPanel').onclick=()=>{setBedPanel(false);if(walking)canvas.focus({preventScroll:true})};
 $('bedView').onclick=()=>{
  if(!walking)enterWalk();
+ else if(walker.enabled)thirdPersonFootView();
  else station([1226,412,1070,305,bedState.storage?99:138,bedState.storage?-17:-24,85]);
  clearKeys()
 };
@@ -13309,7 +13324,7 @@ function createWalkerRest({root,pelvis,body,head,sides,shade}){
 
    // The heel rests on the duvet. Fold the knees for extra height or
    // the raised knee section rather than shortening the legs to fit.
-   const span=(main?1159-x:x-763)/k-5;
+   const span=(main?mattressEnd-x:x-763)/k-5;
    // Only lift the feet over the rolled blanket when they reach it.
    const roll=guest?THREE.MathUtils.smoothstep(81.5*k-x,-798,-785):0;
    const heel=(main?71.8+8.5*legs:level+roll*14.7)+6*k;
@@ -15167,6 +15182,15 @@ function studioMode(on){
  key.position.copy(key.target.position).add(walking?new THREE.Vector3(-828,1152,-1800):new THREE.Vector3(-810,1880,-950))
 }
 function renderWorld(cam,save=false){
+ // When the chase camera crosses the TV wall at the foot of the bed,
+ // cut away its wall-mounted screen too, just for this render.
+ if(walking&&walkerOnFoot()&&cam.position.x>mainTVFrame.position.x&&mainTV.group.visible){
+   mainTV.group.visible=false;
+   try{return renderScene(cam,save)}finally{mainTV.group.visible=true}
+ }
+ return renderScene(cam,save)
+}
+function renderScene(cam,save){
  const on=photo.loaded&&photo.requested&&!airPlanActive()&&!(lighting&&!walking&&lightPlan);
  studioMode(on);courtPhoto.value=on?1:0;
  if(!on){
